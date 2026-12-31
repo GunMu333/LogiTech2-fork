@@ -618,6 +618,7 @@ me\matl114\logitech\core\Machines\Electrics\AbstractEnergyCharger.class
 me\matl114\logitech\utils\UtilClass\CommandClass\CommandShell$17.class
 me\matl114\logitech\utils\MenuUtils$8.class
 me\matl114\logitech\core\Machines\Abstracts\AbstractMultiThreadProcessor.class
+me\matl114\logitech\manager\AutoUpdater.class
 me\matl114\logitech\core\Machines\Electrics\TestGenerator.class
 me\matl114\logitech\core\Blocks\Laser$1.class
 me\matl114\logitech\core\Registries\CustomEffects$2.class

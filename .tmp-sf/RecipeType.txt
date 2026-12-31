@@ -1,0 +1,1004 @@
+﻿Compiled from "RecipeType.java"
+public class io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType implements org.bukkit.Keyed {
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType MULTIBLOCK;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType ARMOR_FORGE;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType GRIND_STONE;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType SMELTERY;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType ORE_CRUSHER;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType GOLD_PAN;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType COMPRESSOR;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType PRESSURE_CHAMBER;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType MAGIC_WORKBENCH;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType ORE_WASHER;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType ENHANCED_CRAFTING_TABLE;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType JUICER;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType ANCIENT_ALTAR;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType MOB_DROP;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType BARTER_DROP;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType INTERACT;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType HEATED_PRESSURE_CHAMBER;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType FOOD_FABRICATOR;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType FOOD_COMPOSTER;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType FREEZER;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType REFINERY;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType GEO_MINER;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType NUCLEAR_REACTOR;
+
+  public static final io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType NULL;
+
+  private final org.bukkit.inventory.ItemStack item;
+
+  private final org.bukkit.NamespacedKey key;
+
+  private final java.lang.String machine;
+
+  private java.util.function.BiConsumer<org.bukkit.inventory.ItemStack[], org.bukkit.inventory.ItemStack> registerConsumer;
+
+  private java.util.function.BiConsumer<org.bukkit.inventory.ItemStack[], org.bukkit.inventory.ItemStack> unregisterConsumer;
+
+  private io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType();
+    Code:
+       0: aload_0
+       1: invokespecial #51                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aconst_null
+       6: putfield      #53                 // Field item:Lorg/bukkit/inventory/ItemStack;
+       9: aload_0
+      10: ldc           #55                 // String
+      12: putfield      #57                 // Field machine:Ljava/lang/String;
+      15: aload_0
+      16: new           #59                 // class org/bukkit/NamespacedKey
+      19: dup
+      20: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+      23: ldc           #67                 // String null
+      25: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+      28: putfield      #72                 // Field key:Lorg/bukkit/NamespacedKey;
+      31: return
+
+  public io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType(org.bukkit.inventory.ItemStack, java.lang.String);
+    Code:
+       0: aload_0
+       1: invokespecial #51                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #53                 // Field item:Lorg/bukkit/inventory/ItemStack;
+       9: aload_0
+      10: aload_2
+      11: putfield      #57                 // Field machine:Ljava/lang/String;
+      14: aload_2
+      15: invokevirtual #80                 // Method java/lang/String.length:()I
+      18: ifle          45
+      21: aload_0
+      22: new           #59                 // class org/bukkit/NamespacedKey
+      25: dup
+      26: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+      29: aload_2
+      30: getstatic     #86                 // Field java/util/Locale.ROOT:Ljava/util/Locale;
+      33: invokevirtual #90                 // Method java/lang/String.toLowerCase:(Ljava/util/Locale;)Ljava/lang/String;
+      36: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+      39: putfield      #72                 // Field key:Lorg/bukkit/NamespacedKey;
+      42: goto          61
+      45: aload_0
+      46: new           #59                 // class org/bukkit/NamespacedKey
+      49: dup
+      50: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+      53: ldc           #94                 // String unknown
+      55: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+      58: putfield      #72                 // Field key:Lorg/bukkit/NamespacedKey;
+      61: return
+
+  public io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType(org.bukkit.NamespacedKey, io.github.thebusybiscuit.slimefun4.api.items.SlimefunItemStack, java.lang.String...);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: aconst_null
+       4: aload_3
+       5: invokespecial #98                 // Method "<init>":(Lorg/bukkit/NamespacedKey;Lorg/bukkit/inventory/ItemStack;Ljava/util/function/BiConsumer;[Ljava/lang/String;)V
+       8: return
+
+  public io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType(org.bukkit.NamespacedKey, org.bukkit.inventory.ItemStack, java.util.function.BiConsumer<org.bukkit.inventory.ItemStack[], org.bukkit.inventory.ItemStack>, java.lang.String...);
+    Code:
+       0: aload_0
+       1: invokespecial #51                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: new           #105                // class io/github/thebusybiscuit/slimefun4/libraries/dough/items/CustomItemStack
+       8: dup
+       9: aload_2
+      10: aconst_null
+      11: aload         4
+      13: invokespecial #108                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/items/CustomItemStack."<init>":(Lorg/bukkit/inventory/ItemStack;Ljava/lang/String;[Ljava/lang/String;)V
+      16: putfield      #53                 // Field item:Lorg/bukkit/inventory/ItemStack;
+      19: aload_0
+      20: aload_1
+      21: putfield      #72                 // Field key:Lorg/bukkit/NamespacedKey;
+      24: aload_0
+      25: aload_3
+      26: putfield      #110                // Field registerConsumer:Ljava/util/function/BiConsumer;
+      29: aload_2
+      30: instanceof    #112                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+      33: ifeq          54
+      36: aload_2
+      37: checkcast     #112                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+      40: astore        5
+      42: aload_0
+      43: aload         5
+      45: invokevirtual #116                // Method io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack.getItemId:()Ljava/lang/String;
+      48: putfield      #57                 // Field machine:Ljava/lang/String;
+      51: goto          60
+      54: aload_0
+      55: ldc           #55                 // String
+      57: putfield      #57                 // Field machine:Ljava/lang/String;
+      60: return
+
+  public io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType(org.bukkit.NamespacedKey, org.bukkit.inventory.ItemStack, java.util.function.BiConsumer<org.bukkit.inventory.ItemStack[], org.bukkit.inventory.ItemStack>, java.util.function.BiConsumer<org.bukkit.inventory.ItemStack[], org.bukkit.inventory.ItemStack>, java.lang.String...);
+    Code:
+       0: aload_0
+       1: invokespecial #51                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: new           #105                // class io/github/thebusybiscuit/slimefun4/libraries/dough/items/CustomItemStack
+       8: dup
+       9: aload_2
+      10: aconst_null
+      11: aload         5
+      13: invokespecial #108                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/items/CustomItemStack."<init>":(Lorg/bukkit/inventory/ItemStack;Ljava/lang/String;[Ljava/lang/String;)V
+      16: putfield      #53                 // Field item:Lorg/bukkit/inventory/ItemStack;
+      19: aload_0
+      20: aload_1
+      21: putfield      #72                 // Field key:Lorg/bukkit/NamespacedKey;
+      24: aload_0
+      25: aload_3
+      26: putfield      #110                // Field registerConsumer:Ljava/util/function/BiConsumer;
+      29: aload_0
+      30: aload         4
+      32: putfield      #125                // Field unregisterConsumer:Ljava/util/function/BiConsumer;
+      35: aload_2
+      36: instanceof    #112                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+      39: ifeq          60
+      42: aload_2
+      43: checkcast     #112                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+      46: astore        6
+      48: aload_0
+      49: aload         6
+      51: invokevirtual #116                // Method io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack.getItemId:()Ljava/lang/String;
+      54: putfield      #57                 // Field machine:Ljava/lang/String;
+      57: goto          66
+      60: aload_0
+      61: ldc           #55                 // String
+      63: putfield      #57                 // Field machine:Ljava/lang/String;
+      66: return
+
+  public io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType(org.bukkit.NamespacedKey, org.bukkit.inventory.ItemStack);
+    Code:
+       0: aload_0
+       1: invokespecial #51                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #72                 // Field key:Lorg/bukkit/NamespacedKey;
+       9: aload_0
+      10: aload_2
+      11: putfield      #53                 // Field item:Lorg/bukkit/inventory/ItemStack;
+      14: aload_0
+      15: aload_2
+      16: instanceof    #112                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+      19: ifeq          34
+      22: aload_2
+      23: checkcast     #112                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+      26: astore_3
+      27: aload_3
+      28: invokevirtual #116                // Method io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack.getItemId:()Ljava/lang/String;
+      31: goto          36
+      34: ldc           #55                 // String
+      36: putfield      #57                 // Field machine:Ljava/lang/String;
+      39: return
+
+  public io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType(io.github.thebusybiscuit.slimefun4.libraries.dough.recipes.MinecraftRecipe<?>);
+    Code:
+       0: aload_0
+       1: invokespecial #51                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: new           #92                 // class org/bukkit/inventory/ItemStack
+       8: dup
+       9: aload_1
+      10: invokevirtual #136                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/recipes/MinecraftRecipe.getMachine:()Lorg/bukkit/Material;
+      13: invokespecial #139                // Method org/bukkit/inventory/ItemStack."<init>":(Lorg/bukkit/Material;)V
+      16: putfield      #53                 // Field item:Lorg/bukkit/inventory/ItemStack;
+      19: aload_0
+      20: ldc           #55                 // String
+      22: putfield      #57                 // Field machine:Ljava/lang/String;
+      25: aload_0
+      26: aload_1
+      27: invokevirtual #143                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/recipes/MinecraftRecipe.getRecipeClass:()Ljava/lang/Class;
+      30: invokevirtual #148                // Method java/lang/Class.getSimpleName:()Ljava/lang/String;
+      33: getstatic     #86                 // Field java/util/Locale.ROOT:Ljava/util/Locale;
+      36: invokevirtual #90                 // Method java/lang/String.toLowerCase:(Ljava/util/Locale;)Ljava/lang/String;
+      39: ldc           #150                // String recipe
+      41: ldc           #55                 // String
+      43: invokevirtual #154                // Method java/lang/String.replace:(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+      46: invokestatic  #158                // Method org/bukkit/NamespacedKey.minecraft:(Ljava/lang/String;)Lorg/bukkit/NamespacedKey;
+      49: putfield      #72                 // Field key:Lorg/bukkit/NamespacedKey;
+      52: return
+
+  public void register(org.bukkit.inventory.ItemStack[], org.bukkit.inventory.ItemStack);
+    Code:
+       0: aload_0
+       1: getfield      #110                // Field registerConsumer:Ljava/util/function/BiConsumer;
+       4: ifnull        21
+       7: aload_0
+       8: getfield      #110                // Field registerConsumer:Ljava/util/function/BiConsumer;
+      11: aload_1
+      12: aload_2
+      13: invokeinterface #166,  3          // InterfaceMethod java/util/function/BiConsumer.accept:(Ljava/lang/Object;Ljava/lang/Object;)V
+      18: goto          49
+      21: aload_0
+      22: getfield      #57                 // Field machine:Ljava/lang/String;
+      25: invokestatic  #172                // Method io/github/thebusybiscuit/slimefun4/api/items/SlimefunItem.getById:(Ljava/lang/String;)Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;
+      28: astore_3
+      29: aload_3
+      30: instanceof    #174                // class io/github/thebusybiscuit/slimefun4/core/multiblocks/MultiBlockMachine
+      33: ifeq          49
+      36: aload_3
+      37: checkcast     #174                // class io/github/thebusybiscuit/slimefun4/core/multiblocks/MultiBlockMachine
+      40: astore        4
+      42: aload         4
+      44: aload_1
+      45: aload_2
+      46: invokevirtual #177                // Method io/github/thebusybiscuit/slimefun4/core/multiblocks/MultiBlockMachine.addRecipe:([Lorg/bukkit/inventory/ItemStack;Lorg/bukkit/inventory/ItemStack;)V
+      49: return
+
+  public void unregister(org.bukkit.inventory.ItemStack[], org.bukkit.inventory.ItemStack);
+    Code:
+       0: aload_0
+       1: getfield      #125                // Field unregisterConsumer:Ljava/util/function/BiConsumer;
+       4: ifnull        21
+       7: aload_0
+       8: getfield      #125                // Field unregisterConsumer:Ljava/util/function/BiConsumer;
+      11: aload_1
+      12: aload_2
+      13: invokeinterface #166,  3          // InterfaceMethod java/util/function/BiConsumer.accept:(Ljava/lang/Object;Ljava/lang/Object;)V
+      18: goto          47
+      21: aload_0
+      22: getfield      #57                 // Field machine:Ljava/lang/String;
+      25: invokestatic  #172                // Method io/github/thebusybiscuit/slimefun4/api/items/SlimefunItem.getById:(Ljava/lang/String;)Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;
+      28: astore_3
+      29: aload_3
+      30: instanceof    #174                // class io/github/thebusybiscuit/slimefun4/core/multiblocks/MultiBlockMachine
+      33: ifeq          47
+      36: aload_3
+      37: checkcast     #174                // class io/github/thebusybiscuit/slimefun4/core/multiblocks/MultiBlockMachine
+      40: astore        4
+      42: aload         4
+      44: invokevirtual #186                // Method io/github/thebusybiscuit/slimefun4/core/multiblocks/MultiBlockMachine.clearRecipe:()V
+      47: return
+
+  public org.bukkit.inventory.ItemStack toItem();
+    Code:
+       0: aload_0
+       1: getfield      #53                 // Field item:Lorg/bukkit/inventory/ItemStack;
+       4: areturn
+
+  public org.bukkit.inventory.ItemStack getItem(org.bukkit.entity.Player);
+    Code:
+       0: invokestatic  #196                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getLocalization:()Lio/github/thebusybiscuit/slimefun4/core/services/LocalizationService;
+       3: aload_1
+       4: aload_0
+       5: invokevirtual #202                // Method io/github/thebusybiscuit/slimefun4/core/services/LocalizationService.getRecipeTypeItem:(Lorg/bukkit/entity/Player;Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;)Lorg/bukkit/inventory/ItemStack;
+       8: areturn
+
+  public io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem getMachine();
+    Code:
+       0: aload_0
+       1: getfield      #57                 // Field machine:Ljava/lang/String;
+       4: invokestatic  #172                // Method io/github/thebusybiscuit/slimefun4/api/items/SlimefunItem.getById:(Ljava/lang/String;)Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;
+       7: areturn
+
+  public final org.bukkit.NamespacedKey getKey();
+    Code:
+       0: aload_0
+       1: getfield      #72                 // Field key:Lorg/bukkit/NamespacedKey;
+       4: areturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_1
+       1: instanceof    #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+       4: ifeq          24
+       7: aload_1
+       8: checkcast     #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+      11: astore_2
+      12: aload_2
+      13: invokevirtual #211                // Method getKey:()Lorg/bukkit/NamespacedKey;
+      16: aload_0
+      17: invokevirtual #211                // Method getKey:()Lorg/bukkit/NamespacedKey;
+      20: invokevirtual #213                // Method org/bukkit/NamespacedKey.equals:(Ljava/lang/Object;)Z
+      23: ireturn
+      24: iconst_0
+      25: ireturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokevirtual #211                // Method getKey:()Lorg/bukkit/NamespacedKey;
+       4: invokevirtual #219                // Method org/bukkit/NamespacedKey.hashCode:()I
+       7: ireturn
+
+  private static void registerBarterDrop(org.bukkit.inventory.ItemStack[], org.bukkit.inventory.ItemStack);
+    Code:
+       0: invokestatic  #225                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+       3: invokevirtual #231                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getBarteringDrops:()Ljava/util/Set;
+       6: aload_1
+       7: invokeinterface #236,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+      12: pop
+      13: return
+
+  private static void registerMobDrop(org.bukkit.inventory.ItemStack[], org.bukkit.inventory.ItemStack);
+    Code:
+       0: aload_0
+       1: iconst_4
+       2: aaload
+       3: invokevirtual #242                // Method org/bukkit/inventory/ItemStack.getItemMeta:()Lorg/bukkit/inventory/meta/ItemMeta;
+       6: invokeinterface #247,  1          // InterfaceMethod org/bukkit/inventory/meta/ItemMeta.getDisplayName:()Ljava/lang/String;
+      11: invokestatic  #253                // Method org/bukkit/ChatColor.stripColor:(Ljava/lang/String;)Ljava/lang/String;
+      14: getstatic     #86                 // Field java/util/Locale.ROOT:Ljava/util/Locale;
+      17: invokevirtual #256                // Method java/lang/String.toUpperCase:(Ljava/util/Locale;)Ljava/lang/String;
+      20: bipush        32
+      22: bipush        95
+      24: invokevirtual #259                // Method java/lang/String.replace:(CC)Ljava/lang/String;
+      27: astore_2
+      28: aload_2
+      29: invokestatic  #265                // Method org/bukkit/entity/EntityType.valueOf:(Ljava/lang/String;)Lorg/bukkit/entity/EntityType;
+      32: astore_3
+      33: invokestatic  #225                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+      36: invokevirtual #269                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getMobDrops:()Ljava/util/Map;
+      39: aload_3
+      40: new           #271                // class java/util/HashSet
+      43: dup
+      44: invokespecial #272                // Method java/util/HashSet."<init>":()V
+      47: invokeinterface #278,  3          // InterfaceMethod java/util/Map.getOrDefault:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      52: checkcast     #233                // class java/util/Set
+      55: astore        4
+      57: aload         4
+      59: aload_1
+      60: invokeinterface #236,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+      65: pop
+      66: invokestatic  #225                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+      69: invokevirtual #269                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getMobDrops:()Ljava/util/Map;
+      72: aload_3
+      73: aload         4
+      75: invokeinterface #281,  3          // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      80: pop
+      81: return
+
+  public static java.util.List<org.bukkit.inventory.ItemStack> getRecipeInputs(io.github.thebusybiscuit.slimefun4.core.multiblocks.MultiBlockMachine);
+    Code:
+       0: aload_0
+       1: ifnonnull     12
+       4: new           #292                // class java/util/ArrayList
+       7: dup
+       8: invokespecial #293                // Method java/util/ArrayList."<init>":()V
+      11: areturn
+      12: aload_0
+      13: invokevirtual #297                // Method io/github/thebusybiscuit/slimefun4/core/multiblocks/MultiBlockMachine.getRecipes:()Ljava/util/List;
+      16: astore_1
+      17: new           #292                // class java/util/ArrayList
+      20: dup
+      21: invokespecial #293                // Method java/util/ArrayList."<init>":()V
+      24: astore_2
+      25: iconst_0
+      26: istore_3
+      27: iload_3
+      28: aload_1
+      29: invokeinterface #302,  1          // InterfaceMethod java/util/List.size:()I
+      34: if_icmpge     68
+      37: iload_3
+      38: iconst_2
+      39: irem
+      40: ifne          62
+      43: aload_2
+      44: aload_1
+      45: iload_3
+      46: invokeinterface #306,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+      51: checkcast     #307                // class "[Lorg/bukkit/inventory/ItemStack;"
+      54: iconst_0
+      55: aaload
+      56: invokeinterface #308,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      61: pop
+      62: iinc          3, 1
+      65: goto          27
+      68: aload_2
+      69: areturn
+
+  public static java.util.List<org.bukkit.inventory.ItemStack[]> getRecipeInputList(io.github.thebusybiscuit.slimefun4.core.multiblocks.MultiBlockMachine);
+    Code:
+       0: aload_0
+       1: ifnonnull     12
+       4: new           #292                // class java/util/ArrayList
+       7: dup
+       8: invokespecial #293                // Method java/util/ArrayList."<init>":()V
+      11: areturn
+      12: aload_0
+      13: invokevirtual #297                // Method io/github/thebusybiscuit/slimefun4/core/multiblocks/MultiBlockMachine.getRecipes:()Ljava/util/List;
+      16: astore_1
+      17: new           #292                // class java/util/ArrayList
+      20: dup
+      21: invokespecial #293                // Method java/util/ArrayList."<init>":()V
+      24: astore_2
+      25: iconst_0
+      26: istore_3
+      27: iload_3
+      28: aload_1
+      29: invokeinterface #302,  1          // InterfaceMethod java/util/List.size:()I
+      34: if_icmpge     66
+      37: iload_3
+      38: iconst_2
+      39: irem
+      40: ifne          60
+      43: aload_2
+      44: aload_1
+      45: iload_3
+      46: invokeinterface #306,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+      51: checkcast     #307                // class "[Lorg/bukkit/inventory/ItemStack;"
+      54: invokeinterface #308,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      59: pop
+      60: iinc          3, 1
+      63: goto          27
+      66: aload_2
+      67: invokedynamic #336,  0            // InvokeDynamic #0:apply:()Ljava/util/function/Function;
+      72: invokestatic  #342                // InterfaceMethod java/util/Comparator.comparing:(Ljava/util/function/Function;)Ljava/util/Comparator;
+      75: invokeinterface #346,  2          // InterfaceMethod java/util/List.sort:(Ljava/util/Comparator;)V
+      80: aload_2
+      81: areturn
+
+  public static org.bukkit.inventory.ItemStack getRecipeOutput(io.github.thebusybiscuit.slimefun4.core.multiblocks.MultiBlockMachine, org.bukkit.inventory.ItemStack);
+    Code:
+       0: aload_0
+       1: invokevirtual #297                // Method io/github/thebusybiscuit/slimefun4/core/multiblocks/MultiBlockMachine.getRecipes:()Ljava/util/List;
+       4: astore_2
+       5: aload_2
+       6: aload_0
+       7: invokestatic  #350                // Method getRecipeInputs:(Lio/github/thebusybiscuit/slimefun4/core/multiblocks/MultiBlockMachine;)Ljava/util/List;
+      10: aload_1
+      11: invokeinterface #354,  2          // InterfaceMethod java/util/List.indexOf:(Ljava/lang/Object;)I
+      16: iconst_2
+      17: imul
+      18: iconst_1
+      19: iadd
+      20: invokeinterface #306,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+      25: checkcast     #307                // class "[Lorg/bukkit/inventory/ItemStack;"
+      28: iconst_0
+      29: aaload
+      30: invokevirtual #357                // Method org/bukkit/inventory/ItemStack.clone:()Lorg/bukkit/inventory/ItemStack;
+      33: areturn
+
+  public static org.bukkit.inventory.ItemStack getRecipeOutputList(io.github.thebusybiscuit.slimefun4.core.multiblocks.MultiBlockMachine, org.bukkit.inventory.ItemStack[]);
+    Code:
+       0: aload_0
+       1: invokevirtual #297                // Method io/github/thebusybiscuit/slimefun4/core/multiblocks/MultiBlockMachine.getRecipes:()Ljava/util/List;
+       4: astore_2
+       5: aload_2
+       6: aload_2
+       7: aload_1
+       8: invokeinterface #354,  2          // InterfaceMethod java/util/List.indexOf:(Ljava/lang/Object;)I
+      13: iconst_1
+      14: iadd
+      15: invokeinterface #306,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+      20: checkcast     #307                // class "[Lorg/bukkit/inventory/ItemStack;"
+      23: iconst_0
+      24: aaload
+      25: areturn
+
+  private static java.lang.Integer lambda$getRecipeInputList$3(org.bukkit.inventory.ItemStack[]);
+    Code:
+       0: bipush        9
+       2: istore_1
+       3: aload_0
+       4: astore_2
+       5: aload_2
+       6: arraylength
+       7: istore_3
+       8: iconst_0
+       9: istore        4
+      11: iload         4
+      13: iload_3
+      14: if_icmpge     37
+      17: aload_2
+      18: iload         4
+      20: aaload
+      21: astore        5
+      23: aload         5
+      25: ifnull        31
+      28: iinc          1, -1
+      31: iinc          4, 1
+      34: goto          11
+      37: iload_1
+      38: invokestatic  #365                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      41: areturn
+
+  private static void lambda$static$2(org.bukkit.inventory.ItemStack[], org.bukkit.inventory.ItemStack);
+    Code:
+       0: new           #370                // class io/github/thebusybiscuit/slimefun4/implementation/items/altar/AltarRecipe
+       3: dup
+       4: aload_0
+       5: invokestatic  #376                // Method java/util/Arrays.asList:([Ljava/lang/Object;)Ljava/util/List;
+       8: aload_1
+       9: invokespecial #379                // Method io/github/thebusybiscuit/slimefun4/implementation/items/altar/AltarRecipe."<init>":(Ljava/util/List;Lorg/bukkit/inventory/ItemStack;)V
+      12: astore_2
+      13: getstatic     #383                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.ANCIENT_ALTAR:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+      16: invokevirtual #385                // Method io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack.getItem:()Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;
+      19: checkcast     #387                // class io/github/thebusybiscuit/slimefun4/implementation/items/altar/AncientAltar
+      22: astore_3
+      23: aload_3
+      24: invokevirtual #388                // Method io/github/thebusybiscuit/slimefun4/implementation/items/altar/AncientAltar.getRecipes:()Ljava/util/List;
+      27: aload_2
+      28: invokedynamic #400,  0            // InvokeDynamic #1:test:(Lio/github/thebusybiscuit/slimefun4/implementation/items/altar/AltarRecipe;)Ljava/util/function/Predicate;
+      33: invokeinterface #404,  2          // InterfaceMethod java/util/List.removeIf:(Ljava/util/function/Predicate;)Z
+      38: pop
+      39: return
+
+  private static boolean lambda$static$1(io.github.thebusybiscuit.slimefun4.implementation.items.altar.AltarRecipe, io.github.thebusybiscuit.slimefun4.implementation.items.altar.AltarRecipe);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: invokevirtual #409                // Method io/github/thebusybiscuit/slimefun4/implementation/items/altar/AltarRecipe.equals:(Ljava/lang/Object;)Z
+       5: ireturn
+
+  private static void lambda$static$0(org.bukkit.inventory.ItemStack[], org.bukkit.inventory.ItemStack);
+    Code:
+       0: new           #370                // class io/github/thebusybiscuit/slimefun4/implementation/items/altar/AltarRecipe
+       3: dup
+       4: aload_0
+       5: invokestatic  #376                // Method java/util/Arrays.asList:([Ljava/lang/Object;)Ljava/util/List;
+       8: aload_1
+       9: invokespecial #379                // Method io/github/thebusybiscuit/slimefun4/implementation/items/altar/AltarRecipe."<init>":(Ljava/util/List;Lorg/bukkit/inventory/ItemStack;)V
+      12: astore_2
+      13: getstatic     #383                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.ANCIENT_ALTAR:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+      16: invokevirtual #385                // Method io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack.getItem:()Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;
+      19: checkcast     #387                // class io/github/thebusybiscuit/slimefun4/implementation/items/altar/AncientAltar
+      22: astore_3
+      23: aload_3
+      24: invokevirtual #388                // Method io/github/thebusybiscuit/slimefun4/implementation/items/altar/AncientAltar.getRecipes:()Ljava/util/List;
+      27: aload_2
+      28: invokeinterface #308,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      33: pop
+      34: return
+
+  static {};
+    Code:
+       0: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+       3: dup
+       4: new           #59                 // class org/bukkit/NamespacedKey
+       7: dup
+       8: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+      11: ldc_w         #414                // String multiblock
+      14: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+      17: new           #105                // class io/github/thebusybiscuit/slimefun4/libraries/dough/items/CustomItemStack
+      20: dup
+      21: getstatic     #420                // Field org/bukkit/Material.BRICKS:Lorg/bukkit/Material;
+      24: ldc_w         #422                // String &bMultiBlock
+      27: iconst_2
+      28: anewarray     #76                 // class java/lang/String
+      31: dup
+      32: iconst_0
+      33: ldc           #55                 // String
+      35: aastore
+      36: dup
+      37: iconst_1
+      38: ldc_w         #424                // String &a&oBuild it in the World
+      41: aastore
+      42: invokespecial #427                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/items/CustomItemStack."<init>":(Lorg/bukkit/Material;Ljava/lang/String;[Ljava/lang/String;)V
+      45: invokespecial #429                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lorg/bukkit/inventory/ItemStack;)V
+      48: putstatic     #431                // Field MULTIBLOCK:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+      51: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+      54: dup
+      55: new           #59                 // class org/bukkit/NamespacedKey
+      58: dup
+      59: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+      62: ldc_w         #433                // String armor_forge
+      65: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+      68: getstatic     #435                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.ARMOR_FORGE:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+      71: iconst_2
+      72: anewarray     #76                 // class java/lang/String
+      75: dup
+      76: iconst_0
+      77: ldc           #55                 // String
+      79: aastore
+      80: dup
+      81: iconst_1
+      82: ldc_w         #437                // String &a&oCraft it in an Armor Forge
+      85: aastore
+      86: invokespecial #439                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;[Ljava/lang/String;)V
+      89: putstatic     #441                // Field ARMOR_FORGE:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+      92: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+      95: dup
+      96: new           #59                 // class org/bukkit/NamespacedKey
+      99: dup
+     100: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     103: ldc_w         #443                // String grind_stone
+     106: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     109: getstatic     #445                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.GRIND_STONE:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     112: iconst_2
+     113: anewarray     #76                 // class java/lang/String
+     116: dup
+     117: iconst_0
+     118: ldc           #55                 // String
+     120: aastore
+     121: dup
+     122: iconst_1
+     123: ldc_w         #447                // String &a&oGrind it using the Grind Stone
+     126: aastore
+     127: invokespecial #439                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;[Ljava/lang/String;)V
+     130: putstatic     #449                // Field GRIND_STONE:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     133: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     136: dup
+     137: new           #59                 // class org/bukkit/NamespacedKey
+     140: dup
+     141: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     144: ldc_w         #451                // String smeltery
+     147: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     150: getstatic     #453                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.SMELTERY:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     153: iconst_2
+     154: anewarray     #76                 // class java/lang/String
+     157: dup
+     158: iconst_0
+     159: ldc           #55                 // String
+     161: aastore
+     162: dup
+     163: iconst_1
+     164: ldc_w         #455                // String &a&oSmelt it using a Smeltery
+     167: aastore
+     168: invokespecial #439                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;[Ljava/lang/String;)V
+     171: putstatic     #457                // Field SMELTERY:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     174: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     177: dup
+     178: new           #59                 // class org/bukkit/NamespacedKey
+     181: dup
+     182: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     185: ldc_w         #459                // String ore_crusher
+     188: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     191: getstatic     #461                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.ORE_CRUSHER:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     194: iconst_2
+     195: anewarray     #76                 // class java/lang/String
+     198: dup
+     199: iconst_0
+     200: ldc           #55                 // String
+     202: aastore
+     203: dup
+     204: iconst_1
+     205: ldc_w         #463                // String &a&oCrush it using the Ore Crusher
+     208: aastore
+     209: invokespecial #439                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;[Ljava/lang/String;)V
+     212: putstatic     #465                // Field ORE_CRUSHER:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     215: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     218: dup
+     219: new           #59                 // class org/bukkit/NamespacedKey
+     222: dup
+     223: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     226: ldc_w         #467                // String gold_pan
+     229: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     232: getstatic     #469                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.GOLD_PAN:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     235: iconst_2
+     236: anewarray     #76                 // class java/lang/String
+     239: dup
+     240: iconst_0
+     241: ldc           #55                 // String
+     243: aastore
+     244: dup
+     245: iconst_1
+     246: ldc_w         #471                // String &a&oUse a Gold Pan on Gravel to obtain this Item
+     249: aastore
+     250: invokespecial #439                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;[Ljava/lang/String;)V
+     253: putstatic     #473                // Field GOLD_PAN:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     256: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     259: dup
+     260: new           #59                 // class org/bukkit/NamespacedKey
+     263: dup
+     264: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     267: ldc_w         #475                // String compressor
+     270: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     273: getstatic     #477                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.COMPRESSOR:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     276: iconst_2
+     277: anewarray     #76                 // class java/lang/String
+     280: dup
+     281: iconst_0
+     282: ldc           #55                 // String
+     284: aastore
+     285: dup
+     286: iconst_1
+     287: ldc_w         #479                // String &a&oCompress it using the Compressor
+     290: aastore
+     291: invokespecial #439                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;[Ljava/lang/String;)V
+     294: putstatic     #481                // Field COMPRESSOR:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     297: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     300: dup
+     301: new           #59                 // class org/bukkit/NamespacedKey
+     304: dup
+     305: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     308: ldc_w         #483                // String pressure_chamber
+     311: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     314: getstatic     #485                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.PRESSURE_CHAMBER:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     317: iconst_2
+     318: anewarray     #76                 // class java/lang/String
+     321: dup
+     322: iconst_0
+     323: ldc           #55                 // String
+     325: aastore
+     326: dup
+     327: iconst_1
+     328: ldc_w         #487                // String &a&oCompress it using the Pressure Chamber
+     331: aastore
+     332: invokespecial #439                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;[Ljava/lang/String;)V
+     335: putstatic     #489                // Field PRESSURE_CHAMBER:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     338: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     341: dup
+     342: new           #59                 // class org/bukkit/NamespacedKey
+     345: dup
+     346: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     349: ldc_w         #491                // String magic_workbench
+     352: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     355: getstatic     #493                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.MAGIC_WORKBENCH:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     358: iconst_2
+     359: anewarray     #76                 // class java/lang/String
+     362: dup
+     363: iconst_0
+     364: ldc           #55                 // String
+     366: aastore
+     367: dup
+     368: iconst_1
+     369: ldc_w         #495                // String &a&oCraft it in a Magic Workbench
+     372: aastore
+     373: invokespecial #439                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;[Ljava/lang/String;)V
+     376: putstatic     #497                // Field MAGIC_WORKBENCH:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     379: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     382: dup
+     383: new           #59                 // class org/bukkit/NamespacedKey
+     386: dup
+     387: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     390: ldc_w         #499                // String ore_washer
+     393: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     396: getstatic     #501                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.ORE_WASHER:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     399: iconst_2
+     400: anewarray     #76                 // class java/lang/String
+     403: dup
+     404: iconst_0
+     405: ldc           #55                 // String
+     407: aastore
+     408: dup
+     409: iconst_1
+     410: ldc_w         #503                // String &a&oWash it in an Ore Washer
+     413: aastore
+     414: invokespecial #439                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;[Ljava/lang/String;)V
+     417: putstatic     #505                // Field ORE_WASHER:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     420: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     423: dup
+     424: new           #59                 // class org/bukkit/NamespacedKey
+     427: dup
+     428: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     431: ldc_w         #507                // String enhanced_crafting_table
+     434: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     437: getstatic     #509                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.ENHANCED_CRAFTING_TABLE:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     440: iconst_3
+     441: anewarray     #76                 // class java/lang/String
+     444: dup
+     445: iconst_0
+     446: ldc           #55                 // String
+     448: aastore
+     449: dup
+     450: iconst_1
+     451: ldc_w         #511                // String &a&oA regular Crafting Table cannot
+     454: aastore
+     455: dup
+     456: iconst_2
+     457: ldc_w         #513                // String &a&ohold this massive Amount of Power...
+     460: aastore
+     461: invokespecial #439                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;[Ljava/lang/String;)V
+     464: putstatic     #515                // Field ENHANCED_CRAFTING_TABLE:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     467: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     470: dup
+     471: new           #59                 // class org/bukkit/NamespacedKey
+     474: dup
+     475: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     478: ldc_w         #517                // String juicer
+     481: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     484: getstatic     #519                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.JUICER:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     487: iconst_2
+     488: anewarray     #76                 // class java/lang/String
+     491: dup
+     492: iconst_0
+     493: ldc           #55                 // String
+     495: aastore
+     496: dup
+     497: iconst_1
+     498: ldc_w         #521                // String &a&oUsed for Juice Creation
+     501: aastore
+     502: invokespecial #439                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;[Ljava/lang/String;)V
+     505: putstatic     #523                // Field JUICER:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     508: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     511: dup
+     512: new           #59                 // class org/bukkit/NamespacedKey
+     515: dup
+     516: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     519: ldc_w         #525                // String ancient_altar
+     522: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     525: getstatic     #383                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.ANCIENT_ALTAR:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     528: invokedynamic #533,  0            // InvokeDynamic #2:accept:()Ljava/util/function/BiConsumer;
+     533: invokedynamic #537,  0            // InvokeDynamic #3:accept:()Ljava/util/function/BiConsumer;
+     538: iconst_0
+     539: anewarray     #76                 // class java/lang/String
+     542: invokespecial #539                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lorg/bukkit/inventory/ItemStack;Ljava/util/function/BiConsumer;Ljava/util/function/BiConsumer;[Ljava/lang/String;)V
+     545: putstatic     #541                // Field ANCIENT_ALTAR:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     548: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     551: dup
+     552: new           #59                 // class org/bukkit/NamespacedKey
+     555: dup
+     556: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     559: ldc_w         #543                // String mob_drop
+     562: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     565: new           #105                // class io/github/thebusybiscuit/slimefun4/libraries/dough/items/CustomItemStack
+     568: dup
+     569: getstatic     #546                // Field org/bukkit/Material.IRON_SWORD:Lorg/bukkit/Material;
+     572: ldc_w         #548                // String &bMob Drop
+     575: iconst_0
+     576: anewarray     #76                 // class java/lang/String
+     579: invokespecial #427                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/items/CustomItemStack."<init>":(Lorg/bukkit/Material;Ljava/lang/String;[Ljava/lang/String;)V
+     582: invokedynamic #552,  0            // InvokeDynamic #4:accept:()Ljava/util/function/BiConsumer;
+     587: iconst_2
+     588: anewarray     #76                 // class java/lang/String
+     591: dup
+     592: iconst_0
+     593: ldc           #55                 // String
+     595: aastore
+     596: dup
+     597: iconst_1
+     598: ldc_w         #554                // String &rKill the specified Mob to obtain this Item
+     601: aastore
+     602: invokespecial #98                 // Method "<init>":(Lorg/bukkit/NamespacedKey;Lorg/bukkit/inventory/ItemStack;Ljava/util/function/BiConsumer;[Ljava/lang/String;)V
+     605: putstatic     #556                // Field MOB_DROP:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     608: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     611: dup
+     612: new           #59                 // class org/bukkit/NamespacedKey
+     615: dup
+     616: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     619: ldc_w         #558                // String barter_drop
+     622: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     625: new           #105                // class io/github/thebusybiscuit/slimefun4/libraries/dough/items/CustomItemStack
+     628: dup
+     629: getstatic     #561                // Field org/bukkit/Material.GOLD_INGOT:Lorg/bukkit/Material;
+     632: ldc_w         #563                // String &bBarter Drop
+     635: iconst_0
+     636: anewarray     #76                 // class java/lang/String
+     639: invokespecial #427                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/items/CustomItemStack."<init>":(Lorg/bukkit/Material;Ljava/lang/String;[Ljava/lang/String;)V
+     642: invokedynamic #567,  0            // InvokeDynamic #5:accept:()Ljava/util/function/BiConsumer;
+     647: iconst_2
+     648: anewarray     #76                 // class java/lang/String
+     651: dup
+     652: iconst_0
+     653: ldc_w         #569                // String &aBarter with piglins for a chance
+     656: aastore
+     657: dup
+     658: iconst_1
+     659: ldc_w         #571                // String &ato obtain this item
+     662: aastore
+     663: invokespecial #98                 // Method "<init>":(Lorg/bukkit/NamespacedKey;Lorg/bukkit/inventory/ItemStack;Ljava/util/function/BiConsumer;[Ljava/lang/String;)V
+     666: putstatic     #573                // Field BARTER_DROP:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     669: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     672: dup
+     673: new           #59                 // class org/bukkit/NamespacedKey
+     676: dup
+     677: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     680: ldc_w         #575                // String interact
+     683: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     686: new           #105                // class io/github/thebusybiscuit/slimefun4/libraries/dough/items/CustomItemStack
+     689: dup
+     690: getstatic     #578                // Field org/bukkit/Material.PLAYER_HEAD:Lorg/bukkit/Material;
+     693: ldc_w         #580                // String &bInteract
+     696: iconst_2
+     697: anewarray     #76                 // class java/lang/String
+     700: dup
+     701: iconst_0
+     702: ldc           #55                 // String
+     704: aastore
+     705: dup
+     706: iconst_1
+     707: ldc_w         #582                // String &a&oRight click with this item
+     710: aastore
+     711: invokespecial #427                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/items/CustomItemStack."<init>":(Lorg/bukkit/Material;Ljava/lang/String;[Ljava/lang/String;)V
+     714: invokespecial #429                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lorg/bukkit/inventory/ItemStack;)V
+     717: putstatic     #584                // Field INTERACT:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     720: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     723: dup
+     724: new           #59                 // class org/bukkit/NamespacedKey
+     727: dup
+     728: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     731: ldc_w         #586                // String heated_pressure_chamber
+     734: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     737: getstatic     #588                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.HEATED_PRESSURE_CHAMBER:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     740: invokespecial #429                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lorg/bukkit/inventory/ItemStack;)V
+     743: putstatic     #590                // Field HEATED_PRESSURE_CHAMBER:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     746: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     749: dup
+     750: new           #59                 // class org/bukkit/NamespacedKey
+     753: dup
+     754: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     757: ldc_w         #592                // String food_fabricator
+     760: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     763: getstatic     #594                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.FOOD_FABRICATOR:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     766: invokespecial #429                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lorg/bukkit/inventory/ItemStack;)V
+     769: putstatic     #596                // Field FOOD_FABRICATOR:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     772: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     775: dup
+     776: new           #59                 // class org/bukkit/NamespacedKey
+     779: dup
+     780: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     783: ldc_w         #598                // String food_composter
+     786: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     789: getstatic     #600                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.FOOD_COMPOSTER:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     792: invokespecial #429                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lorg/bukkit/inventory/ItemStack;)V
+     795: putstatic     #602                // Field FOOD_COMPOSTER:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     798: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     801: dup
+     802: new           #59                 // class org/bukkit/NamespacedKey
+     805: dup
+     806: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     809: ldc_w         #604                // String freezer
+     812: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     815: getstatic     #606                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.FREEZER:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     818: invokespecial #429                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lorg/bukkit/inventory/ItemStack;)V
+     821: putstatic     #608                // Field FREEZER:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     824: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     827: dup
+     828: new           #59                 // class org/bukkit/NamespacedKey
+     831: dup
+     832: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     835: ldc_w         #610                // String refinery
+     838: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     841: getstatic     #612                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.REFINERY:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     844: invokespecial #429                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lorg/bukkit/inventory/ItemStack;)V
+     847: putstatic     #614                // Field REFINERY:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     850: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     853: dup
+     854: new           #59                 // class org/bukkit/NamespacedKey
+     857: dup
+     858: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     861: ldc_w         #616                // String geo_miner
+     864: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     867: getstatic     #618                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.GEO_MINER:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     870: invokespecial #429                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lorg/bukkit/inventory/ItemStack;)V
+     873: putstatic     #620                // Field GEO_MINER:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     876: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     879: dup
+     880: new           #59                 // class org/bukkit/NamespacedKey
+     883: dup
+     884: invokestatic  #65                 // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.instance:()Lio/github/thebusybiscuit/slimefun4/implementation/Slimefun;
+     887: ldc_w         #622                // String nuclear_reactor
+     890: invokespecial #70                 // Method org/bukkit/NamespacedKey."<init>":(Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)V
+     893: getstatic     #624                // Field io/github/thebusybiscuit/slimefun4/implementation/SlimefunItems.NUCLEAR_REACTOR:Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;
+     896: invokespecial #429                // Method "<init>":(Lorg/bukkit/NamespacedKey;Lorg/bukkit/inventory/ItemStack;)V
+     899: putstatic     #626                // Field NUCLEAR_REACTOR:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     902: new           #2                  // class io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType
+     905: dup
+     906: invokespecial #627                // Method "<init>":()V
+     909: putstatic     #629                // Field NULL:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     912: return
+}

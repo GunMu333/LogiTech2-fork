@@ -1,0 +1,1665 @@
+﻿Compiled from "SlimefunItem.java"
+public class io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem implements io.github.thebusybiscuit.slimefun4.core.attributes.Placeable {
+  private final java.lang.String id;
+
+  private final org.bukkit.inventory.ItemStack itemStackTemplate;
+
+  protected io.github.thebusybiscuit.slimefun4.api.SlimefunAddon addon;
+
+  private io.github.thebusybiscuit.slimefun4.api.items.ItemState state;
+
+  private io.github.thebusybiscuit.slimefun4.api.items.ItemGroup itemGroup;
+
+  private io.github.thebusybiscuit.slimefun4.api.researches.Research research;
+
+  private org.bukkit.inventory.ItemStack[] recipe;
+
+  private io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType recipeType;
+
+  protected org.bukkit.inventory.ItemStack recipeOutput;
+
+  protected boolean enchantable;
+
+  protected boolean disenchantable;
+
+  protected boolean hidden;
+
+  protected boolean useableInWorkbench;
+
+  private java.util.Optional<java.lang.String> wikiURL;
+
+  private final io.github.thebusybiscuit.slimefun4.libraries.dough.collections.OptionalMap<java.lang.Class<? extends io.github.thebusybiscuit.slimefun4.api.items.ItemHandler>, io.github.thebusybiscuit.slimefun4.api.items.ItemHandler> itemHandlers;
+
+  private final java.util.Set<io.github.thebusybiscuit.slimefun4.api.items.ItemSetting<?>> itemSettings;
+
+  private boolean ticking;
+
+  private me.mrCookieSlime.Slimefun.Objects.handlers.BlockTicker blockTicker;
+
+  public io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem(io.github.thebusybiscuit.slimefun4.api.items.ItemGroup, io.github.thebusybiscuit.slimefun4.api.items.SlimefunItemStack, io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType, org.bukkit.inventory.ItemStack[]);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: aload_3
+       4: aload         4
+       6: aconst_null
+       7: invokespecial #52                 // Method "<init>":(Lio/github/thebusybiscuit/slimefun4/api/items/ItemGroup;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack;Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;[Lorg/bukkit/inventory/ItemStack;Lorg/bukkit/inventory/ItemStack;)V
+      10: return
+
+  public io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem(io.github.thebusybiscuit.slimefun4.api.items.ItemGroup, io.github.thebusybiscuit.slimefun4.api.items.SlimefunItemStack, io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType, org.bukkit.inventory.ItemStack[], org.bukkit.inventory.ItemStack);
+    Code:
+       0: aload_0
+       1: invokespecial #60                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: getstatic     #65                 // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.UNREGISTERED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+       8: putfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      11: aload_0
+      12: iconst_1
+      13: putfield      #69                 // Field enchantable:Z
+      16: aload_0
+      17: iconst_1
+      18: putfield      #71                 // Field disenchantable:Z
+      21: aload_0
+      22: iconst_0
+      23: putfield      #73                 // Field hidden:Z
+      26: aload_0
+      27: iconst_0
+      28: putfield      #75                 // Field useableInWorkbench:Z
+      31: aload_0
+      32: invokestatic  #81                 // Method java/util/Optional.empty:()Ljava/util/Optional;
+      35: putfield      #83                 // Field wikiURL:Ljava/util/Optional;
+      38: aload_0
+      39: new           #85                 // class io/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap
+      42: dup
+      43: invokedynamic #104,  0            // InvokeDynamic #0:get:()Ljava/util/function/Supplier;
+      48: invokespecial #107                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap."<init>":(Ljava/util/function/Supplier;)V
+      51: putfield      #109                // Field itemHandlers:Lio/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap;
+      54: aload_0
+      55: new           #111                // class java/util/HashSet
+      58: dup
+      59: invokespecial #112                // Method java/util/HashSet."<init>":()V
+      62: putfield      #114                // Field itemSettings:Ljava/util/Set;
+      65: aload_0
+      66: iconst_0
+      67: putfield      #116                // Field ticking:Z
+      70: aload_1
+      71: ldc           #118                // String \'itemGroup\' is not allowed to be null!
+      73: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+      76: aload_2
+      77: ldc           #126                // String \'item\' is not allowed to be null!
+      79: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+      82: aload_3
+      83: ldc           #128                // String \'recipeType\' is not allowed to be null!
+      85: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+      88: aload_0
+      89: aload_1
+      90: putfield      #130                // Field itemGroup:Lio/github/thebusybiscuit/slimefun4/api/items/ItemGroup;
+      93: aload_0
+      94: aload_2
+      95: putfield      #132                // Field itemStackTemplate:Lorg/bukkit/inventory/ItemStack;
+      98: aload_0
+      99: aload_2
+     100: invokevirtual #138                // Method io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack.getItemId:()Ljava/lang/String;
+     103: putfield      #140                // Field id:Ljava/lang/String;
+     106: aload_0
+     107: aload_3
+     108: putfield      #142                // Field recipeType:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     111: aload_0
+     112: aload         4
+     114: putfield      #144                // Field recipe:[Lorg/bukkit/inventory/ItemStack;
+     117: aload_0
+     118: aload         5
+     120: putfield      #146                // Field recipeOutput:Lorg/bukkit/inventory/ItemStack;
+     123: return
+
+  protected io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem(io.github.thebusybiscuit.slimefun4.api.items.ItemGroup, org.bukkit.inventory.ItemStack, java.lang.String, io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType, org.bukkit.inventory.ItemStack[]);
+    Code:
+       0: aload_0
+       1: invokespecial #60                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: getstatic     #65                 // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.UNREGISTERED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+       8: putfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      11: aload_0
+      12: iconst_1
+      13: putfield      #69                 // Field enchantable:Z
+      16: aload_0
+      17: iconst_1
+      18: putfield      #71                 // Field disenchantable:Z
+      21: aload_0
+      22: iconst_0
+      23: putfield      #73                 // Field hidden:Z
+      26: aload_0
+      27: iconst_0
+      28: putfield      #75                 // Field useableInWorkbench:Z
+      31: aload_0
+      32: invokestatic  #81                 // Method java/util/Optional.empty:()Ljava/util/Optional;
+      35: putfield      #83                 // Field wikiURL:Ljava/util/Optional;
+      38: aload_0
+      39: new           #85                 // class io/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap
+      42: dup
+      43: invokedynamic #104,  0            // InvokeDynamic #0:get:()Ljava/util/function/Supplier;
+      48: invokespecial #107                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap."<init>":(Ljava/util/function/Supplier;)V
+      51: putfield      #109                // Field itemHandlers:Lio/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap;
+      54: aload_0
+      55: new           #111                // class java/util/HashSet
+      58: dup
+      59: invokespecial #112                // Method java/util/HashSet."<init>":()V
+      62: putfield      #114                // Field itemSettings:Ljava/util/Set;
+      65: aload_0
+      66: iconst_0
+      67: putfield      #116                // Field ticking:Z
+      70: aload_1
+      71: ldc           #118                // String \'itemGroup\' is not allowed to be null!
+      73: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+      76: aload_2
+      77: ldc           #126                // String \'item\' is not allowed to be null!
+      79: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+      82: aload_3
+      83: ldc           #149                // String \'id\' is not allowed to be null!
+      85: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+      88: aload         4
+      90: ldc           #128                // String \'recipeType\' is not allowed to be null!
+      92: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+      95: aload_0
+      96: aload_1
+      97: putfield      #130                // Field itemGroup:Lio/github/thebusybiscuit/slimefun4/api/items/ItemGroup;
+     100: aload_0
+     101: aload_2
+     102: putfield      #132                // Field itemStackTemplate:Lorg/bukkit/inventory/ItemStack;
+     105: aload_0
+     106: aload_3
+     107: putfield      #140                // Field id:Ljava/lang/String;
+     110: aload_0
+     111: aload         4
+     113: putfield      #142                // Field recipeType:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+     116: aload_0
+     117: aload         5
+     119: putfield      #144                // Field recipe:[Lorg/bukkit/inventory/ItemStack;
+     122: return
+
+  public final java.lang.String getId();
+    Code:
+       0: aload_0
+       1: getfield      #140                // Field id:Ljava/lang/String;
+       4: areturn
+
+  public io.github.thebusybiscuit.slimefun4.api.items.ItemState getState();
+    Code:
+       0: aload_0
+       1: getfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+       4: areturn
+
+  public org.bukkit.inventory.ItemStack getItem();
+    Code:
+       0: aload_0
+       1: getfield      #132                // Field itemStackTemplate:Lorg/bukkit/inventory/ItemStack;
+       4: areturn
+
+  public io.github.thebusybiscuit.slimefun4.api.items.ItemGroup getItemGroup();
+    Code:
+       0: aload_0
+       1: getfield      #130                // Field itemGroup:Lio/github/thebusybiscuit/slimefun4/api/items/ItemGroup;
+       4: areturn
+
+  public org.bukkit.inventory.ItemStack[] getRecipe();
+    Code:
+       0: aload_0
+       1: getfield      #144                // Field recipe:[Lorg/bukkit/inventory/ItemStack;
+       4: areturn
+
+  public io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType getRecipeType();
+    Code:
+       0: aload_0
+       1: getfield      #142                // Field recipeType:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+       4: areturn
+
+  public org.bukkit.inventory.ItemStack getRecipeOutput();
+    Code:
+       0: aload_0
+       1: getfield      #146                // Field recipeOutput:Lorg/bukkit/inventory/ItemStack;
+       4: ifnull        17
+       7: aload_0
+       8: getfield      #146                // Field recipeOutput:Lorg/bukkit/inventory/ItemStack;
+      11: invokevirtual #167                // Method org/bukkit/inventory/ItemStack.clone:()Lorg/bukkit/inventory/ItemStack;
+      14: goto          24
+      17: aload_0
+      18: getfield      #132                // Field itemStackTemplate:Lorg/bukkit/inventory/ItemStack;
+      21: invokevirtual #167                // Method org/bukkit/inventory/ItemStack.clone:()Lorg/bukkit/inventory/ItemStack;
+      24: areturn
+
+  public final io.github.thebusybiscuit.slimefun4.api.researches.Research getResearch();
+    Code:
+       0: aload_0
+       1: getfield      #171                // Field research:Lio/github/thebusybiscuit/slimefun4/api/researches/Research;
+       4: areturn
+
+  public final boolean hasResearch();
+    Code:
+       0: aload_0
+       1: getfield      #171                // Field research:Lio/github/thebusybiscuit/slimefun4/api/researches/Research;
+       4: ifnull        11
+       7: iconst_1
+       8: goto          12
+      11: iconst_0
+      12: ireturn
+
+  public java.util.Set<io.github.thebusybiscuit.slimefun4.api.items.ItemSetting<?>> getItemSettings();
+    Code:
+       0: aload_0
+       1: getfield      #114                // Field itemSettings:Ljava/util/Set;
+       4: areturn
+
+  public <T> java.util.Optional<io.github.thebusybiscuit.slimefun4.api.items.ItemSetting<T>> getItemSetting(java.lang.String, java.lang.Class<T>);
+    Code:
+       0: aload_0
+       1: getfield      #114                // Field itemSettings:Ljava/util/Set;
+       4: invokeinterface #185,  1          // InterfaceMethod java/util/Set.iterator:()Ljava/util/Iterator;
+       9: astore_3
+      10: aload_3
+      11: invokeinterface #190,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      16: ifeq          60
+      19: aload_3
+      20: invokeinterface #193,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      25: checkcast     #195                // class io/github/thebusybiscuit/slimefun4/api/items/ItemSetting
+      28: astore        4
+      30: aload         4
+      32: invokevirtual #198                // Method io/github/thebusybiscuit/slimefun4/api/items/ItemSetting.getKey:()Ljava/lang/String;
+      35: aload_1
+      36: invokevirtual #204                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      39: ifeq          57
+      42: aload         4
+      44: aload_2
+      45: invokevirtual #208                // Method io/github/thebusybiscuit/slimefun4/api/items/ItemSetting.isType:(Ljava/lang/Class;)Z
+      48: ifeq          57
+      51: aload         4
+      53: invokestatic  #212                // Method java/util/Optional.of:(Ljava/lang/Object;)Ljava/util/Optional;
+      56: areturn
+      57: goto          10
+      60: invokestatic  #81                 // Method java/util/Optional.empty:()Ljava/util/Optional;
+      63: areturn
+
+  public boolean isEnchantable();
+    Code:
+       0: aload_0
+       1: getfield      #69                 // Field enchantable:Z
+       4: ireturn
+
+  public boolean isDisenchantable();
+    Code:
+       0: aload_0
+       1: getfield      #71                 // Field disenchantable:Z
+       4: ireturn
+
+  public final boolean isHidden();
+    Code:
+       0: aload_0
+       1: getfield      #73                 // Field hidden:Z
+       4: ireturn
+
+  public void setHidden(boolean);
+    Code:
+       0: aload_0
+       1: getfield      #73                 // Field hidden:Z
+       4: iload_1
+       5: if_icmpeq     46
+       8: aload_0
+       9: iload_1
+      10: putfield      #73                 // Field hidden:Z
+      13: aload_0
+      14: getfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      17: getstatic     #227                // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.ENABLED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      20: if_acmpne     46
+      23: iload_1
+      24: ifeq          38
+      27: aload_0
+      28: getfield      #130                // Field itemGroup:Lio/github/thebusybiscuit/slimefun4/api/items/ItemGroup;
+      31: aload_0
+      32: invokevirtual #233                // Method io/github/thebusybiscuit/slimefun4/api/items/ItemGroup.remove:(Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)V
+      35: goto          46
+      38: aload_0
+      39: getfield      #130                // Field itemGroup:Lio/github/thebusybiscuit/slimefun4/api/items/ItemGroup;
+      42: aload_0
+      43: invokevirtual #236                // Method io/github/thebusybiscuit/slimefun4/api/items/ItemGroup.add:(Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)V
+      46: return
+
+  public boolean isDisabled();
+    Code:
+       0: aload_0
+       1: getfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+       4: getstatic     #65                 // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.UNREGISTERED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+       7: if_acmpne     26
+      10: aload_0
+      11: ldc           #239                // String isDisabled() cannot be called before registering the item
+      13: new           #241                // class io/github/thebusybiscuit/slimefun4/api/exceptions/UnregisteredItemException
+      16: dup
+      17: aload_0
+      18: invokespecial #243                // Method io/github/thebusybiscuit/slimefun4/api/exceptions/UnregisteredItemException."<init>":(Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)V
+      21: invokevirtual #247                // Method error:(Ljava/lang/String;Ljava/lang/Throwable;)V
+      24: iconst_0
+      25: ireturn
+      26: aload_0
+      27: getfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      30: getstatic     #227                // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.ENABLED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      33: if_acmpeq     40
+      36: iconst_1
+      37: goto          41
+      40: iconst_0
+      41: ireturn
+
+  public boolean isDisabledIn(org.bukkit.World);
+    Code:
+       0: aload_0
+       1: getfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+       4: getstatic     #65                 // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.UNREGISTERED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+       7: if_acmpne     26
+      10: aload_0
+      11: ldc           #251                // String isDisabled(World) cannot be called before registering the item
+      13: new           #241                // class io/github/thebusybiscuit/slimefun4/api/exceptions/UnregisteredItemException
+      16: dup
+      17: aload_0
+      18: invokespecial #243                // Method io/github/thebusybiscuit/slimefun4/api/exceptions/UnregisteredItemException."<init>":(Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)V
+      21: invokevirtual #247                // Method error:(Ljava/lang/String;Ljava/lang/Throwable;)V
+      24: iconst_0
+      25: ireturn
+      26: aload_0
+      27: invokevirtual #253                // Method isDisabled:()Z
+      30: ifne          44
+      33: invokestatic  #259                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getWorldSettingsService:()Lio/github/thebusybiscuit/slimefun4/core/services/PerWorldSettingsService;
+      36: aload_1
+      37: aload_0
+      38: invokevirtual #265                // Method io/github/thebusybiscuit/slimefun4/core/services/PerWorldSettingsService.isEnabled:(Lorg/bukkit/World;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)Z
+      41: ifne          48
+      44: iconst_1
+      45: goto          49
+      48: iconst_0
+      49: ireturn
+
+  public final io.github.thebusybiscuit.slimefun4.api.SlimefunAddon getAddon();
+    Code:
+       0: aload_0
+       1: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+       4: ifnonnull     16
+       7: new           #241                // class io/github/thebusybiscuit/slimefun4/api/exceptions/UnregisteredItemException
+      10: dup
+      11: aload_0
+      12: invokespecial #243                // Method io/github/thebusybiscuit/slimefun4/api/exceptions/UnregisteredItemException."<init>":(Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)V
+      15: athrow
+      16: aload_0
+      17: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      20: areturn
+
+  public me.mrCookieSlime.Slimefun.Objects.handlers.BlockTicker getBlockTicker();
+    Code:
+       0: aload_0
+       1: getfield      #275                // Field blockTicker:Lme/mrCookieSlime/Slimefun/Objects/handlers/BlockTicker;
+       4: areturn
+
+  public void register(io.github.thebusybiscuit.slimefun4.api.SlimefunAddon);
+    Code:
+       0: aload_1
+       1: ldc_w         #281                // String A SlimefunAddon cannot be null!
+       4: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+       7: aload_1
+       8: invokeinterface #287,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getJavaPlugin:()Lorg/bukkit/plugin/java/JavaPlugin;
+      13: ldc_w         #289                // String SlimefunAddon#getJavaPlugin() is not allowed to return null!
+      16: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+      19: aload_0
+      20: aload_1
+      21: putfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      24: aload_0
+      25: aload_1
+      26: invokevirtual #292                // Method checkDependencies:(Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;)V
+      29: aload_0
+      30: invokevirtual #295                // Method checkForConflicts:()V
+      33: aload_0
+      34: invokevirtual #298                // Method preRegister:()V
+      37: aload_0
+      38: getfield      #144                // Field recipe:[Lorg/bukkit/inventory/ItemStack;
+      41: ifnonnull     56
+      44: aload_0
+      45: bipush        9
+      47: anewarray     #164                // class org/bukkit/inventory/ItemStack
+      50: putfield      #144                // Field recipe:[Lorg/bukkit/inventory/ItemStack;
+      53: goto          82
+      56: aload_0
+      57: getfield      #144                // Field recipe:[Lorg/bukkit/inventory/ItemStack;
+      60: arraylength
+      61: bipush        9
+      63: if_icmpge     82
+      66: aload_0
+      67: aload_0
+      68: getfield      #144                // Field recipe:[Lorg/bukkit/inventory/ItemStack;
+      71: bipush        9
+      73: invokestatic  #304                // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      76: checkcast     #305                // class "[Lorg/bukkit/inventory/ItemStack;"
+      79: putfield      #144                // Field recipe:[Lorg/bukkit/inventory/ItemStack;
+      82: invokestatic  #309                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+      85: invokevirtual #315                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getAllSlimefunItems:()Ljava/util/List;
+      88: aload_0
+      89: invokeinterface #319,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      94: pop
+      95: invokestatic  #309                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+      98: invokevirtual #322                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getSlimefunItemIds:()Ljava/util/Map;
+     101: aload_0
+     102: getfield      #140                // Field id:Ljava/lang/String;
+     105: aload_0
+     106: invokeinterface #328,  3          // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+     111: pop
+     112: aload_0
+     113: instanceof    #330                // class io/github/thebusybiscuit/slimefun4/core/attributes/NotConfigurable
+     116: ifne          262
+     119: invokestatic  #334                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getItemCfg:()Lio/github/thebusybiscuit/slimefun4/libraries/dough/config/Config;
+     122: aload_0
+     123: getfield      #140                // Field id:Ljava/lang/String;
+     126: invokedynamic #346,  0            // InvokeDynamic #1:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     131: iconst_1
+     132: invokestatic  #352                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+     135: invokevirtual #358                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/config/Config.setDefaultValue:(Ljava/lang/String;Ljava/lang/Object;)V
+     138: invokestatic  #334                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getItemCfg:()Lio/github/thebusybiscuit/slimefun4/libraries/dough/config/Config;
+     141: aload_0
+     142: getfield      #140                // Field id:Ljava/lang/String;
+     145: invokedynamic #361,  0            // InvokeDynamic #2:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     150: aload_0
+     151: getfield      #75                 // Field useableInWorkbench:Z
+     154: invokestatic  #352                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+     157: invokevirtual #358                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/config/Config.setDefaultValue:(Ljava/lang/String;Ljava/lang/Object;)V
+     160: invokestatic  #334                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getItemCfg:()Lio/github/thebusybiscuit/slimefun4/libraries/dough/config/Config;
+     163: aload_0
+     164: getfield      #140                // Field id:Ljava/lang/String;
+     167: invokedynamic #364,  0            // InvokeDynamic #3:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     172: aload_0
+     173: getfield      #73                 // Field hidden:Z
+     176: invokestatic  #352                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+     179: invokevirtual #358                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/config/Config.setDefaultValue:(Ljava/lang/String;Ljava/lang/Object;)V
+     182: invokestatic  #334                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getItemCfg:()Lio/github/thebusybiscuit/slimefun4/libraries/dough/config/Config;
+     185: aload_0
+     186: getfield      #140                // Field id:Ljava/lang/String;
+     189: invokedynamic #367,  0            // InvokeDynamic #4:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     194: aload_0
+     195: getfield      #69                 // Field enchantable:Z
+     198: invokestatic  #352                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+     201: invokevirtual #358                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/config/Config.setDefaultValue:(Ljava/lang/String;Ljava/lang/Object;)V
+     204: invokestatic  #334                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getItemCfg:()Lio/github/thebusybiscuit/slimefun4/libraries/dough/config/Config;
+     207: aload_0
+     208: getfield      #140                // Field id:Ljava/lang/String;
+     211: invokedynamic #370,  0            // InvokeDynamic #5:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     216: aload_0
+     217: getfield      #71                 // Field disenchantable:Z
+     220: invokestatic  #352                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+     223: invokevirtual #358                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/config/Config.setDefaultValue:(Ljava/lang/String;Ljava/lang/Object;)V
+     226: aload_0
+     227: getfield      #114                // Field itemSettings:Ljava/util/Set;
+     230: invokeinterface #185,  1          // InterfaceMethod java/util/Set.iterator:()Ljava/util/Iterator;
+     235: astore_2
+     236: aload_2
+     237: invokeinterface #190,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+     242: ifeq          262
+     245: aload_2
+     246: invokeinterface #193,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     251: checkcast     #195                // class io/github/thebusybiscuit/slimefun4/api/items/ItemSetting
+     254: astore_3
+     255: aload_3
+     256: invokevirtual #373                // Method io/github/thebusybiscuit/slimefun4/api/items/ItemSetting.reload:()V
+     259: goto          236
+     262: aload_0
+     263: getfield      #116                // Field ticking:Z
+     266: ifeq          289
+     269: invokestatic  #376                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getCfg:()Lio/github/thebusybiscuit/slimefun4/libraries/dough/config/Config;
+     272: ldc_w         #378                // String URID.enable-tickers
+     275: invokevirtual #382                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/config/Config.getBoolean:(Ljava/lang/String;)Z
+     278: ifne          289
+     281: aload_0
+     282: getstatic     #385                // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.DISABLED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     285: putfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     288: return
+     289: aload_0
+     290: instanceof    #330                // class io/github/thebusybiscuit/slimefun4/core/attributes/NotConfigurable
+     293: ifeq          306
+     296: aload_0
+     297: getstatic     #227                // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.ENABLED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     300: putfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     303: goto          434
+     306: invokestatic  #334                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getItemCfg:()Lio/github/thebusybiscuit/slimefun4/libraries/dough/config/Config;
+     309: aload_0
+     310: getfield      #140                // Field id:Ljava/lang/String;
+     313: invokedynamic #346,  0            // InvokeDynamic #1:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     318: invokevirtual #382                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/config/Config.getBoolean:(Ljava/lang/String;)Z
+     321: ifeq          410
+     324: aload_0
+     325: getstatic     #227                // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.ENABLED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     328: putfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     331: aload_0
+     332: invokestatic  #334                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getItemCfg:()Lio/github/thebusybiscuit/slimefun4/libraries/dough/config/Config;
+     335: aload_0
+     336: getfield      #140                // Field id:Ljava/lang/String;
+     339: invokedynamic #361,  0            // InvokeDynamic #2:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     344: invokevirtual #382                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/config/Config.getBoolean:(Ljava/lang/String;)Z
+     347: putfield      #75                 // Field useableInWorkbench:Z
+     350: aload_0
+     351: invokestatic  #334                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getItemCfg:()Lio/github/thebusybiscuit/slimefun4/libraries/dough/config/Config;
+     354: aload_0
+     355: getfield      #140                // Field id:Ljava/lang/String;
+     358: invokedynamic #364,  0            // InvokeDynamic #3:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     363: invokevirtual #382                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/config/Config.getBoolean:(Ljava/lang/String;)Z
+     366: putfield      #73                 // Field hidden:Z
+     369: aload_0
+     370: invokestatic  #334                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getItemCfg:()Lio/github/thebusybiscuit/slimefun4/libraries/dough/config/Config;
+     373: aload_0
+     374: getfield      #140                // Field id:Ljava/lang/String;
+     377: invokedynamic #367,  0            // InvokeDynamic #4:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     382: invokevirtual #382                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/config/Config.getBoolean:(Ljava/lang/String;)Z
+     385: putfield      #69                 // Field enchantable:Z
+     388: aload_0
+     389: invokestatic  #334                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getItemCfg:()Lio/github/thebusybiscuit/slimefun4/libraries/dough/config/Config;
+     392: aload_0
+     393: getfield      #140                // Field id:Ljava/lang/String;
+     396: invokedynamic #370,  0            // InvokeDynamic #5:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     401: invokevirtual #382                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/config/Config.getBoolean:(Ljava/lang/String;)Z
+     404: putfield      #71                 // Field disenchantable:Z
+     407: goto          434
+     410: aload_0
+     411: instanceof    #387                // class io/github/thebusybiscuit/slimefun4/implementation/items/VanillaItem
+     414: ifeq          427
+     417: aload_0
+     418: getstatic     #390                // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.VANILLA_FALLBACK:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     421: putfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     424: goto          434
+     427: aload_0
+     428: getstatic     #385                // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.DISABLED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     431: putfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     434: aload_0
+     435: getfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     438: getstatic     #227                // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.ENABLED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     441: if_acmpne     451
+     444: aload_0
+     445: invokevirtual #393                // Method onEnable:()V
+     448: goto          516
+     451: aload_0
+     452: getfield      #109                // Field itemHandlers:Lio/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap;
+     455: invokevirtual #397                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap.values:()Ljava/util/Collection;
+     458: invokeinterface #400,  1          // InterfaceMethod java/util/Collection.iterator:()Ljava/util/Iterator;
+     463: astore_2
+     464: aload_2
+     465: invokeinterface #190,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+     470: ifeq          509
+     473: aload_2
+     474: invokeinterface #193,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     479: checkcast     #402                // class io/github/thebusybiscuit/slimefun4/api/items/ItemHandler
+     482: astore_3
+     483: aload_3
+     484: instanceof    #404                // class me/mrCookieSlime/Slimefun/Objects/handlers/BlockTicker
+     487: ifeq          506
+     490: invokestatic  #309                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+     493: invokevirtual #407                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getTickerBlocks:()Ljava/util/Set;
+     496: aload_0
+     497: invokevirtual #409                // Method getId:()Ljava/lang/String;
+     500: invokeinterface #411,  2          // InterfaceMethod java/util/Set.remove:(Ljava/lang/Object;)Z
+     505: pop
+     506: goto          464
+     509: aload_0
+     510: getfield      #109                // Field itemHandlers:Lio/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap;
+     513: invokevirtual #414                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap.clear:()V
+     516: aload_0
+     517: getfield      #132                // Field itemStackTemplate:Lorg/bukkit/inventory/ItemStack;
+     520: astore_3
+     521: aload_3
+     522: instanceof    #134                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+     525: ifeq          544
+     528: aload_3
+     529: checkcast     #134                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+     532: astore_2
+     533: aload_0
+     534: invokevirtual #417                // Method isItemStackImmutable:()Z
+     537: ifeq          544
+     540: aload_2
+     541: invokevirtual #420                // Method io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack.lock:()V
+     544: aload_0
+     545: invokevirtual #423                // Method postRegister:()V
+     548: invokestatic  #427                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getConfigManager:()Lio/github/thebusybiscuit/slimefun4/core/config/SlimefunConfigManager;
+     551: invokevirtual #432                // Method io/github/thebusybiscuit/slimefun4/core/config/SlimefunConfigManager.isAutoLoadingEnabled:()Z
+     554: ifeq          578
+     557: aload_0
+     558: getfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     561: getstatic     #227                // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.ENABLED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+     564: if_acmpne     578
+     567: aload_0
+     568: ldc_w         #434                // String Item was registered during runtime.
+     571: invokevirtual #438                // Method info:(Ljava/lang/String;)V
+     574: aload_0
+     575: invokevirtual #441                // Method load:()V
+     578: goto          596
+     581: astore_2
+     582: aload_0
+     583: aload_0
+     584: invokevirtual #444                // Method toString:()Ljava/lang/String;
+     587: invokedynamic #447,  0            // InvokeDynamic #6:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     592: aload_2
+     593: invokevirtual #247                // Method error:(Ljava/lang/String;Ljava/lang/Throwable;)V
+     596: return
+    Exception table:
+       from    to  target type
+          24   288   581   Class java/lang/Exception
+         289   578   581   Class java/lang/Exception
+
+  public void enable();
+    Code:
+       0: aload_0
+       1: getfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+       4: getstatic     #385                // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.DISABLED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+       7: if_acmpeq     11
+      10: return
+      11: aload_0
+      12: instanceof    #455                // class io/github/thebusybiscuit/slimefun4/core/attributes/Radioactive
+      15: ifeq          31
+      18: invokestatic  #309                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+      21: invokevirtual #458                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getRadioactiveItems:()Ljava/util/Set;
+      24: aload_0
+      25: invokeinterface #459,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+      30: pop
+      31: aload_0
+      32: getstatic     #227                // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.ENABLED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      35: putfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      38: invokestatic  #309                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+      41: invokevirtual #462                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getEnabledSlimefunItems:()Ljava/util/List;
+      44: aload_0
+      45: invokeinterface #319,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      50: pop
+      51: return
+
+  public void disable();
+    Code:
+       0: aload_0
+       1: instanceof    #455                // class io/github/thebusybiscuit/slimefun4/core/attributes/Radioactive
+       4: ifeq          20
+       7: invokestatic  #309                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+      10: invokevirtual #458                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getRadioactiveItems:()Ljava/util/Set;
+      13: aload_0
+      14: invokeinterface #411,  2          // InterfaceMethod java/util/Set.remove:(Ljava/lang/Object;)Z
+      19: pop
+      20: invokestatic  #309                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+      23: invokevirtual #407                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getTickerBlocks:()Ljava/util/Set;
+      26: aload_0
+      27: invokevirtual #409                // Method getId:()Ljava/lang/String;
+      30: invokeinterface #411,  2          // InterfaceMethod java/util/Set.remove:(Ljava/lang/Object;)Z
+      35: pop
+      36: aload_0
+      37: getstatic     #385                // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.DISABLED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      40: putfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      43: invokestatic  #309                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+      46: invokevirtual #462                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getEnabledSlimefunItems:()Ljava/util/List;
+      49: aload_0
+      50: invokeinterface #464,  2          // InterfaceMethod java/util/List.remove:(Ljava/lang/Object;)Z
+      55: pop
+      56: return
+
+  private final void onEnable();
+    Code:
+       0: aload_0
+       1: getfield      #130                // Field itemGroup:Lio/github/thebusybiscuit/slimefun4/api/items/ItemGroup;
+       4: invokevirtual #467                // Method io/github/thebusybiscuit/slimefun4/api/items/ItemGroup.isRegistered:()Z
+       7: ifne          21
+      10: aload_0
+      11: getfield      #130                // Field itemGroup:Lio/github/thebusybiscuit/slimefun4/api/items/ItemGroup;
+      14: aload_0
+      15: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      18: invokevirtual #469                // Method io/github/thebusybiscuit/slimefun4/api/items/ItemGroup.register:(Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;)V
+      21: aload_0
+      22: aload_0
+      23: invokevirtual #473                // Method java/lang/Object.getClass:()Ljava/lang/Class;
+      26: invokevirtual #477                // Method checkForDeprecations:(Ljava/lang/Class;)V
+      29: aload_0
+      30: getfield      #132                // Field itemStackTemplate:Lorg/bukkit/inventory/ItemStack;
+      33: invokevirtual #481                // Method org/bukkit/inventory/ItemStack.getAmount:()I
+      36: iconst_1
+      37: if_icmpeq     65
+      40: aload_0
+      41: aload_0
+      42: getfield      #132                // Field itemStackTemplate:Lorg/bukkit/inventory/ItemStack;
+      45: invokevirtual #481                // Method org/bukkit/inventory/ItemStack.getAmount:()I
+      48: aload_0
+      49: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      52: invokeinterface #484,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getName:()Ljava/lang/String;
+      57: invokedynamic #489,  0            // InvokeDynamic #7:makeConcatWithConstants:(ILjava/lang/String;)Ljava/lang/String;
+      62: invokevirtual #492                // Method warn:(Ljava/lang/String;)V
+      65: invokestatic  #309                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+      68: invokevirtual #462                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getEnabledSlimefunItems:()Ljava/util/List;
+      71: aload_0
+      72: invokeinterface #319,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      77: pop
+      78: aload_0
+      79: invokevirtual #495                // Method loadItemHandlers:()V
+      82: aload_0
+      83: instanceof    #455                // class io/github/thebusybiscuit/slimefun4/core/attributes/Radioactive
+      86: ifeq          102
+      89: invokestatic  #309                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+      92: invokevirtual #458                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getRadioactiveItems:()Ljava/util/Set;
+      95: aload_0
+      96: invokeinterface #459,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     101: pop
+     102: return
+
+  private void loadItemHandlers();
+    Code:
+       0: aload_0
+       1: getfield      #109                // Field itemHandlers:Lio/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap;
+       4: invokevirtual #397                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap.values:()Ljava/util/Collection;
+       7: invokeinterface #400,  1          // InterfaceMethod java/util/Collection.iterator:()Ljava/util/Iterator;
+      12: astore_1
+      13: aload_1
+      14: invokeinterface #190,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      19: ifeq          98
+      22: aload_1
+      23: invokeinterface #193,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      28: checkcast     #402                // class io/github/thebusybiscuit/slimefun4/api/items/ItemHandler
+      31: astore_2
+      32: aload_2
+      33: aload_0
+      34: invokeinterface #499,  2          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/items/ItemHandler.validate:(Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)Ljava/util/Optional;
+      39: astore_3
+      40: aload_3
+      41: invokevirtual #502                // Method java/util/Optional.isPresent:()Z
+      44: ifeq          55
+      47: aload_3
+      48: invokevirtual #504                // Method java/util/Optional.get:()Ljava/lang/Object;
+      51: checkcast     #506                // class io/github/thebusybiscuit/slimefun4/api/exceptions/IncompatibleItemHandlerException
+      54: athrow
+      55: aload_0
+      56: aload_2
+      57: invokeinterface #507,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/items/ItemHandler.getClass:()Ljava/lang/Class;
+      62: invokevirtual #477                // Method checkForDeprecations:(Ljava/lang/Class;)V
+      65: aload_2
+      66: instanceof    #509                // class io/github/thebusybiscuit/slimefun4/core/handlers/GlobalItemHandler
+      69: ifeq          95
+      72: invokestatic  #309                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+      75: astore        4
+      77: aload         4
+      79: aload_2
+      80: invokeinterface #512,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/items/ItemHandler.getIdentifier:()Ljava/lang/Class;
+      85: invokevirtual #516                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getGlobalItemHandlers:(Ljava/lang/Class;)Ljava/util/Set;
+      88: aload_2
+      89: invokeinterface #459,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+      94: pop
+      95: goto          13
+      98: return
+
+  protected boolean isItemStackImmutable();
+    Code:
+       0: iconst_1
+       1: ireturn
+
+  private void checkDependencies(io.github.thebusybiscuit.slimefun4.api.SlimefunAddon);
+    Code:
+       0: aload_1
+       1: ldc_w         #522                // String Slimefun
+       4: invokeinterface #525,  2          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.hasDependency:(Ljava/lang/String;)Z
+       9: ifne          24
+      12: new           #527                // class io/github/thebusybiscuit/slimefun4/api/exceptions/MissingDependencyException
+      15: dup
+      16: aload_1
+      17: ldc_w         #522                // String Slimefun
+      20: invokespecial #530                // Method io/github/thebusybiscuit/slimefun4/api/exceptions/MissingDependencyException."<init>":(Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;Ljava/lang/String;)V
+      23: athrow
+      24: return
+
+  private void checkForConflicts();
+    Code:
+       0: aload_0
+       1: getfield      #140                // Field id:Ljava/lang/String;
+       4: invokestatic  #534                // Method getById:(Ljava/lang/String;)Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;
+       7: astore_1
+       8: aload_1
+       9: ifnull        22
+      12: new           #536                // class io/github/thebusybiscuit/slimefun4/api/exceptions/IdConflictException
+      15: dup
+      16: aload_0
+      17: aload_1
+      18: invokespecial #539                // Method io/github/thebusybiscuit/slimefun4/api/exceptions/IdConflictException."<init>":(Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)V
+      21: athrow
+      22: return
+
+  private void checkForDeprecations(java.lang.Class<?>);
+    Code:
+       0: invokestatic  #545                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getUpdater:()Lio/github/thebusybiscuit/slimefun4/core/services/UpdaterService;
+       3: invokevirtual #551                // Method io/github/thebusybiscuit/slimefun4/core/services/UpdaterService.getBranch:()Lio/github/thebusybiscuit/slimefun4/api/SlimefunBranch;
+       6: getstatic     #557                // Field io/github/thebusybiscuit/slimefun4/api/SlimefunBranch.DEVELOPMENT:Lio/github/thebusybiscuit/slimefun4/api/SlimefunBranch;
+       9: if_acmpne     13
+      12: return
+      13: aload_1
+      14: ifnull        102
+      17: aload_1
+      18: ldc_w         #559                // class java/lang/Deprecated
+      21: invokevirtual #564                // Method java/lang/Class.isAnnotationPresent:(Ljava/lang/Class;)Z
+      24: ifeq          40
+      27: aload_0
+      28: aload_1
+      29: invokevirtual #565                // Method java/lang/Class.getName:()Ljava/lang/String;
+      32: invokedynamic #568,  0            // InvokeDynamic #8:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      37: invokevirtual #492                // Method warn:(Ljava/lang/String;)V
+      40: aload_1
+      41: invokevirtual #572                // Method java/lang/Class.getInterfaces:()[Ljava/lang/Class;
+      44: astore_2
+      45: aload_2
+      46: arraylength
+      47: istore_3
+      48: iconst_0
+      49: istore        4
+      51: iload         4
+      53: iload_3
+      54: if_icmpge     94
+      57: aload_2
+      58: iload         4
+      60: aaload
+      61: astore        5
+      63: aload         5
+      65: ldc_w         #559                // class java/lang/Deprecated
+      68: invokevirtual #564                // Method java/lang/Class.isAnnotationPresent:(Ljava/lang/Class;)Z
+      71: ifeq          88
+      74: aload_0
+      75: aload         5
+      77: invokevirtual #565                // Method java/lang/Class.getName:()Ljava/lang/String;
+      80: invokedynamic #577,  0            // InvokeDynamic #9:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      85: invokevirtual #492                // Method warn:(Ljava/lang/String;)V
+      88: iinc          4, 1
+      91: goto          51
+      94: aload_0
+      95: aload_1
+      96: invokevirtual #580                // Method java/lang/Class.getSuperclass:()Ljava/lang/Class;
+      99: invokevirtual #477                // Method checkForDeprecations:(Ljava/lang/Class;)V
+     102: return
+
+  public void setResearch(io.github.thebusybiscuit.slimefun4.api.researches.Research);
+    Code:
+       0: aload_0
+       1: getfield      #171                // Field research:Lio/github/thebusybiscuit/slimefun4/api/researches/Research;
+       4: ifnull        21
+       7: aload_0
+       8: getfield      #171                // Field research:Lio/github/thebusybiscuit/slimefun4/api/researches/Research;
+      11: invokevirtual #589                // Method io/github/thebusybiscuit/slimefun4/api/researches/Research.getAffectedItems:()Ljava/util/List;
+      14: aload_0
+      15: invokeinterface #464,  2          // InterfaceMethod java/util/List.remove:(Ljava/lang/Object;)Z
+      20: pop
+      21: aload_1
+      22: ifnull        36
+      25: aload_1
+      26: invokevirtual #589                // Method io/github/thebusybiscuit/slimefun4/api/researches/Research.getAffectedItems:()Ljava/util/List;
+      29: aload_0
+      30: invokeinterface #319,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      35: pop
+      36: aload_0
+      37: aload_1
+      38: putfield      #171                // Field research:Lio/github/thebusybiscuit/slimefun4/api/researches/Research;
+      41: return
+
+  public void setRecipe(org.bukkit.inventory.ItemStack[]);
+    Code:
+       0: aload_1
+       1: ifnull        11
+       4: aload_1
+       5: arraylength
+       6: bipush        9
+       8: if_icmpeq     22
+      11: new           #593                // class java/lang/IllegalArgumentException
+      14: dup
+      15: ldc_w         #595                // String Recipes must be of length 9
+      18: invokespecial #597                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      21: athrow
+      22: aload_0
+      23: aload_1
+      24: putfield      #144                // Field recipe:[Lorg/bukkit/inventory/ItemStack;
+      27: return
+
+  public void setRecipeType(io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType);
+    Code:
+       0: aload_1
+       1: ldc_w         #601                // String The RecipeType is not allowed to be null!
+       4: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+       7: aload_0
+       8: aload_1
+       9: putfield      #142                // Field recipeType:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+      12: return
+
+  public void setItemGroup(io.github.thebusybiscuit.slimefun4.api.items.ItemGroup);
+    Code:
+       0: aload_1
+       1: ldc_w         #606                // String The ItemGroup is not allowed to be null!
+       4: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+       7: aload_0
+       8: getfield      #130                // Field itemGroup:Lio/github/thebusybiscuit/slimefun4/api/items/ItemGroup;
+      11: aload_0
+      12: invokevirtual #233                // Method io/github/thebusybiscuit/slimefun4/api/items/ItemGroup.remove:(Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)V
+      15: aload_1
+      16: aload_0
+      17: invokevirtual #236                // Method io/github/thebusybiscuit/slimefun4/api/items/ItemGroup.add:(Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)V
+      20: aload_0
+      21: aload_1
+      22: putfield      #130                // Field itemGroup:Lio/github/thebusybiscuit/slimefun4/api/items/ItemGroup;
+      25: return
+
+  public void setRecipeOutput(org.bukkit.inventory.ItemStack);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #146                // Field recipeOutput:Lorg/bukkit/inventory/ItemStack;
+       5: return
+
+  public boolean isUseableInWorkbench();
+    Code:
+       0: aload_0
+       1: getfield      #75                 // Field useableInWorkbench:Z
+       4: ireturn
+
+  public io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem setUseableInWorkbench(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #75                 // Field useableInWorkbench:Z
+       5: aload_0
+       6: areturn
+
+  public boolean isItem(org.bukkit.inventory.ItemStack);
+    Code:
+       0: aload_1
+       1: ifnonnull     6
+       4: iconst_0
+       5: ireturn
+       6: aload_1
+       7: instanceof    #134                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+      10: ifeq          30
+      13: aload_1
+      14: checkcast     #134                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+      17: astore_2
+      18: aload_0
+      19: invokevirtual #409                // Method getId:()Ljava/lang/String;
+      22: aload_2
+      23: invokevirtual #138                // Method io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack.getItemId:()Ljava/lang/String;
+      26: invokevirtual #204                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      29: ireturn
+      30: aload_1
+      31: invokevirtual #618                // Method org/bukkit/inventory/ItemStack.hasItemMeta:()Z
+      34: ifeq          64
+      37: invokestatic  #622                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getItemDataService:()Lio/github/thebusybiscuit/slimefun4/core/services/CustomItemDataService;
+      40: aload_1
+      41: invokevirtual #628                // Method io/github/thebusybiscuit/slimefun4/core/services/CustomItemDataService.getItemData:(Lorg/bukkit/inventory/ItemStack;)Ljava/util/Optional;
+      44: astore_2
+      45: aload_2
+      46: invokevirtual #502                // Method java/util/Optional.isPresent:()Z
+      49: ifeq          64
+      52: aload_0
+      53: invokevirtual #409                // Method getId:()Ljava/lang/String;
+      56: aload_2
+      57: invokevirtual #504                // Method java/util/Optional.get:()Ljava/lang/Object;
+      60: invokevirtual #204                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      63: ireturn
+      64: iconst_0
+      65: ireturn
+
+  public void load();
+    Code:
+       0: aload_0
+       1: getfield      #73                 // Field hidden:Z
+       4: ifne          15
+       7: aload_0
+       8: getfield      #130                // Field itemGroup:Lio/github/thebusybiscuit/slimefun4/api/items/ItemGroup;
+      11: aload_0
+      12: invokevirtual #236                // Method io/github/thebusybiscuit/slimefun4/api/items/ItemGroup.add:(Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)V
+      15: aload_0
+      16: getfield      #142                // Field recipeType:Lio/github/thebusybiscuit/slimefun4/api/recipes/RecipeType;
+      19: aload_0
+      20: getfield      #144                // Field recipe:[Lorg/bukkit/inventory/ItemStack;
+      23: aload_0
+      24: invokevirtual #631                // Method getRecipeOutput:()Lorg/bukkit/inventory/ItemStack;
+      27: invokevirtual #636                // Method io/github/thebusybiscuit/slimefun4/api/recipes/RecipeType.register:([Lorg/bukkit/inventory/ItemStack;Lorg/bukkit/inventory/ItemStack;)V
+      30: return
+
+  public final void addItemHandler(io.github.thebusybiscuit.slimefun4.api.items.ItemHandler...);
+    Code:
+       0: aload_1
+       1: ldc_w         #640                // String You cannot add zero handlers...
+       4: invokestatic  #644                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notEmpty:([Ljava/lang/Object;Ljava/lang/String;)V
+       7: aload_1
+       8: ldc_w         #646                // String You cannot add any \'null\' ItemHandler!
+      11: invokestatic  #649                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.noNullElements:([Ljava/lang/Object;Ljava/lang/String;)V
+      14: aload_0
+      15: getfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      18: getstatic     #65                 // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.UNREGISTERED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      21: if_acmpeq     35
+      24: new           #651                // class java/lang/UnsupportedOperationException
+      27: dup
+      28: ldc_w         #653                // String You cannot add an ItemHandler after the SlimefunItem was registered.
+      31: invokespecial #654                // Method java/lang/UnsupportedOperationException."<init>":(Ljava/lang/String;)V
+      34: athrow
+      35: aload_1
+      36: astore_2
+      37: aload_2
+      38: arraylength
+      39: istore_3
+      40: iconst_0
+      41: istore        4
+      43: iload         4
+      45: iload_3
+      46: if_icmpge     120
+      49: aload_2
+      50: iload         4
+      52: aaload
+      53: astore        5
+      55: aload_0
+      56: getfield      #109                // Field itemHandlers:Lio/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap;
+      59: aload         5
+      61: invokeinterface #512,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/items/ItemHandler.getIdentifier:()Ljava/lang/Class;
+      66: aload         5
+      68: invokevirtual #659                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Optional;
+      71: pop
+      72: aload         5
+      74: instanceof    #404                // class me/mrCookieSlime/Slimefun/Objects/handlers/BlockTicker
+      77: ifeq          114
+      80: aload         5
+      82: checkcast     #404                // class me/mrCookieSlime/Slimefun/Objects/handlers/BlockTicker
+      85: astore        6
+      87: aload_0
+      88: iconst_1
+      89: putfield      #116                // Field ticking:Z
+      92: invokestatic  #309                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+      95: invokevirtual #407                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getTickerBlocks:()Ljava/util/Set;
+      98: aload_0
+      99: invokevirtual #409                // Method getId:()Ljava/lang/String;
+     102: invokeinterface #459,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     107: pop
+     108: aload_0
+     109: aload         6
+     111: putfield      #275                // Field blockTicker:Lme/mrCookieSlime/Slimefun/Objects/handlers/BlockTicker;
+     114: iinc          4, 1
+     117: goto          43
+     120: return
+
+  public final void addItemSetting(io.github.thebusybiscuit.slimefun4.api.items.ItemSetting<?>...);
+    Code:
+       0: aload_1
+       1: ldc_w         #666                // String You cannot add zero settings...
+       4: invokestatic  #644                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notEmpty:([Ljava/lang/Object;Ljava/lang/String;)V
+       7: aload_1
+       8: ldc_w         #668                // String You cannot add any \'null\' ItemSettings!
+      11: invokestatic  #649                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.noNullElements:([Ljava/lang/Object;Ljava/lang/String;)V
+      14: aload_0
+      15: getfield      #67                 // Field state:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      18: getstatic     #65                 // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.UNREGISTERED:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      21: if_acmpeq     35
+      24: new           #651                // class java/lang/UnsupportedOperationException
+      27: dup
+      28: ldc_w         #670                // String You cannot add an ItemSetting after the SlimefunItem was registered.
+      31: invokespecial #654                // Method java/lang/UnsupportedOperationException."<init>":(Ljava/lang/String;)V
+      34: athrow
+      35: aload_0
+      36: instanceof    #330                // class io/github/thebusybiscuit/slimefun4/core/attributes/NotConfigurable
+      39: ifeq          53
+      42: new           #651                // class java/lang/UnsupportedOperationException
+      45: dup
+      46: ldc_w         #672                // String This Item has been marked as NotConfigurable and cannot accept Item Settings!
+      49: invokespecial #654                // Method java/lang/UnsupportedOperationException."<init>":(Ljava/lang/String;)V
+      52: athrow
+      53: aload_1
+      54: astore_2
+      55: aload_2
+      56: arraylength
+      57: istore_3
+      58: iconst_0
+      59: istore        4
+      61: iload         4
+      63: iload_3
+      64: if_icmpge     166
+      67: aload_2
+      68: iload         4
+      70: aaload
+      71: astore        5
+      73: aload         5
+      75: ifnull        160
+      78: aload_0
+      79: getfield      #114                // Field itemSettings:Ljava/util/Set;
+      82: invokeinterface #185,  1          // InterfaceMethod java/util/Set.iterator:()Ljava/util/Iterator;
+      87: astore        6
+      89: aload         6
+      91: invokeinterface #190,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      96: ifeq          148
+      99: aload         6
+     101: invokeinterface #193,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     106: checkcast     #195                // class io/github/thebusybiscuit/slimefun4/api/items/ItemSetting
+     109: astore        7
+     111: aload         7
+     113: invokevirtual #198                // Method io/github/thebusybiscuit/slimefun4/api/items/ItemSetting.getKey:()Ljava/lang/String;
+     116: aload         5
+     118: invokevirtual #198                // Method io/github/thebusybiscuit/slimefun4/api/items/ItemSetting.getKey:()Ljava/lang/String;
+     121: invokevirtual #204                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     124: ifeq          145
+     127: new           #593                // class java/lang/IllegalArgumentException
+     130: dup
+     131: aload         5
+     133: invokevirtual #198                // Method io/github/thebusybiscuit/slimefun4/api/items/ItemSetting.getKey:()Ljava/lang/String;
+     136: invokedynamic #677,  0            // InvokeDynamic #10:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     141: invokespecial #597                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     144: athrow
+     145: goto          89
+     148: aload_0
+     149: getfield      #114                // Field itemSettings:Ljava/util/Set;
+     152: aload         5
+     154: invokeinterface #459,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     159: pop
+     160: iinc          4, 1
+     163: goto          61
+     166: return
+
+  public void preRegister();
+    Code:
+       0: return
+
+  public void postRegister();
+    Code:
+       0: return
+
+  public final void addOfficialWikipage(java.lang.String);
+    Code:
+       0: aload_1
+       1: ldc_w         #684                // String Wiki page cannot be null.
+       4: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+       7: aload_1
+       8: ldc_w         #686                // String #
+      11: ldc_w         #688                // String ?id=
+      14: invokevirtual #692                // Method java/lang/String.replace:(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+      17: astore_1
+      18: aload_0
+      19: aload_1
+      20: invokedynamic #695,  0            // InvokeDynamic #11:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      25: invokestatic  #212                // Method java/util/Optional.of:(Ljava/lang/Object;)Ljava/util/Optional;
+      28: putfield      #83                 // Field wikiURL:Ljava/util/Optional;
+      31: return
+
+  public final void addWikiPage(java.lang.String);
+    Code:
+       0: aload_1
+       1: ldc_w         #684                // String Wiki page cannot be null.
+       4: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+       7: aload_0
+       8: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      11: ifnonnull     30
+      14: invokestatic  #701                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.logger:()Ljava/util/logging/Logger;
+      17: aload_0
+      18: invokevirtual #409                // Method getId:()Ljava/lang/String;
+      21: invokedynamic #704,  0            // InvokeDynamic #12:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      26: invokevirtual #709                // Method java/util/logging/Logger.warning:(Ljava/lang/String;)V
+      29: return
+      30: aload_0
+      31: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      34: invokeinterface #712,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getWikiURL:()Ljava/lang/String;
+      39: ifnull        69
+      42: aload_0
+      43: aload_0
+      44: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      47: invokeinterface #712,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getWikiURL:()Ljava/lang/String;
+      52: iconst_1
+      53: anewarray     #4                  // class java/lang/Object
+      56: dup
+      57: iconst_0
+      58: aload_1
+      59: aastore
+      60: invokestatic  #718                // Method java/text/MessageFormat.format:(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+      63: invokestatic  #212                // Method java/util/Optional.of:(Ljava/lang/Object;)Ljava/util/Optional;
+      66: putfield      #83                 // Field wikiURL:Ljava/util/Optional;
+      69: return
+
+  public java.util.Optional<java.lang.String> getWikipage();
+    Code:
+       0: aload_0
+       1: getfield      #83                 // Field wikiURL:Ljava/util/Optional;
+       4: areturn
+
+  public final java.lang.String getItemName();
+    Code:
+       0: aload_0
+       1: getfield      #132                // Field itemStackTemplate:Lorg/bukkit/inventory/ItemStack;
+       4: instanceof    #134                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+       7: ifeq          39
+      10: aload_0
+      11: getfield      #132                // Field itemStackTemplate:Lorg/bukkit/inventory/ItemStack;
+      14: checkcast     #134                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+      17: invokevirtual #725                // Method io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack.getItemMetaSnapshot:()Lio/github/thebusybiscuit/slimefun4/libraries/dough/items/ItemMetaSnapshot;
+      20: invokevirtual #730                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/items/ItemMetaSnapshot.getDisplayName:()Ljava/util/Optional;
+      23: astore_1
+      24: aload_1
+      25: invokevirtual #502                // Method java/util/Optional.isPresent:()Z
+      28: ifeq          39
+      31: aload_1
+      32: invokevirtual #504                // Method java/util/Optional.get:()Ljava/lang/Object;
+      35: checkcast     #200                // class java/lang/String
+      38: areturn
+      39: aload_0
+      40: getfield      #132                // Field itemStackTemplate:Lorg/bukkit/inventory/ItemStack;
+      43: invokestatic  #735                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/items/ItemUtils.getItemName:(Lorg/bukkit/inventory/ItemStack;)Ljava/lang/String;
+      46: areturn
+
+  public java.util.Collection<io.github.thebusybiscuit.slimefun4.api.items.ItemHandler> getHandlers();
+    Code:
+       0: aload_0
+       1: getfield      #109                // Field itemHandlers:Lio/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap;
+       4: invokevirtual #397                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap.values:()Ljava/util/Collection;
+       7: areturn
+
+  public <T extends io.github.thebusybiscuit.slimefun4.api.items.ItemHandler> boolean callItemHandler(java.lang.Class<T>, java.util.function.Consumer<T>);
+    Code:
+       0: aload_0
+       1: getfield      #109                // Field itemHandlers:Lio/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap;
+       4: aload_1
+       5: invokevirtual #745                // Method io/github/thebusybiscuit/slimefun4/libraries/dough/collections/OptionalMap.get:(Ljava/lang/Object;)Ljava/util/Optional;
+       8: astore_3
+       9: aload_3
+      10: invokevirtual #502                // Method java/util/Optional.isPresent:()Z
+      13: ifeq          59
+      16: aload_2
+      17: aload_1
+      18: aload_3
+      19: invokevirtual #504                // Method java/util/Optional.get:()Ljava/lang/Object;
+      22: invokevirtual #749                // Method java/lang/Class.cast:(Ljava/lang/Object;)Ljava/lang/Object;
+      25: checkcast     #402                // class io/github/thebusybiscuit/slimefun4/api/items/ItemHandler
+      28: invokeinterface #755,  2          // InterfaceMethod java/util/function/Consumer.accept:(Ljava/lang/Object;)V
+      33: goto          57
+      36: astore        4
+      38: aload_0
+      39: aload_1
+      40: invokevirtual #760                // Method java/lang/Class.getSimpleName:()Ljava/lang/String;
+      43: aload_0
+      44: invokevirtual #444                // Method toString:()Ljava/lang/String;
+      47: invokedynamic #765,  0            // InvokeDynamic #13:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+      52: aload         4
+      54: invokevirtual #247                // Method error:(Ljava/lang/String;Ljava/lang/Throwable;)V
+      57: iconst_1
+      58: ireturn
+      59: iconst_0
+      60: ireturn
+    Exception table:
+       from    to  target type
+          16    33    36   Class java/lang/Exception
+          16    33    36   Class java/lang/LinkageError
+
+  public boolean isTicking();
+    Code:
+       0: aload_0
+       1: getfield      #116                // Field ticking:Z
+       4: ireturn
+
+  public java.lang.String toString();
+    Code:
+       0: aload_0
+       1: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+       4: ifnonnull     24
+       7: aload_0
+       8: invokevirtual #473                // Method java/lang/Object.getClass:()Ljava/lang/Class;
+      11: invokevirtual #760                // Method java/lang/Class.getSimpleName:()Ljava/lang/String;
+      14: aload_0
+      15: getfield      #140                // Field id:Ljava/lang/String;
+      18: invokedynamic #774,  0            // InvokeDynamic #14:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+      23: areturn
+      24: aload_0
+      25: invokevirtual #473                // Method java/lang/Object.getClass:()Ljava/lang/Class;
+      28: invokevirtual #760                // Method java/lang/Class.getSimpleName:()Ljava/lang/String;
+      31: aload_0
+      32: getfield      #140                // Field id:Ljava/lang/String;
+      35: aload_0
+      36: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      39: invokeinterface #484,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getName:()Ljava/lang/String;
+      44: aload_0
+      45: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      48: invokeinterface #777,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getPluginVersion:()Ljava/lang/String;
+      53: invokedynamic #782,  0            // InvokeDynamic #15:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+      58: areturn
+
+  public java.util.Collection<org.bukkit.inventory.ItemStack> getDrops();
+    Code:
+       0: aload_0
+       1: getfield      #132                // Field itemStackTemplate:Lorg/bukkit/inventory/ItemStack;
+       4: invokevirtual #167                // Method org/bukkit/inventory/ItemStack.clone:()Lorg/bukkit/inventory/ItemStack;
+       7: invokestatic  #787                // InterfaceMethod java/util/List.of:(Ljava/lang/Object;)Ljava/util/List;
+      10: areturn
+
+  public java.util.Collection<org.bukkit.inventory.ItemStack> getDrops(org.bukkit.entity.Player);
+    Code:
+       0: aload_0
+       1: invokevirtual #791                // Method getDrops:()Ljava/util/Collection;
+       4: areturn
+
+  public void info(java.lang.String);
+    Code:
+       0: aload_0
+       1: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+       4: ldc_w         #795                // String Cannot log a message for an unregistered item!
+       7: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+      10: aload_0
+      11: invokevirtual #444                // Method toString:()Ljava/lang/String;
+      14: aload_1
+      15: invokedynamic #798,  0            // InvokeDynamic #16:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+      20: astore_2
+      21: aload_0
+      22: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      25: invokeinterface #801,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getLogger:()Ljava/util/logging/Logger;
+      30: getstatic     #807                // Field java/util/logging/Level.INFO:Ljava/util/logging/Level;
+      33: aload_2
+      34: invokevirtual #811                // Method java/util/logging/Logger.log:(Ljava/util/logging/Level;Ljava/lang/String;)V
+      37: return
+
+  public void warn(java.lang.String);
+    Code:
+       0: aload_0
+       1: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+       4: ldc_w         #815                // String Cannot send a warning for an unregistered item!
+       7: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+      10: aload_0
+      11: invokevirtual #444                // Method toString:()Ljava/lang/String;
+      14: aload_1
+      15: invokedynamic #798,  0            // InvokeDynamic #16:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+      20: astore_2
+      21: aload_0
+      22: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      25: invokeinterface #801,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getLogger:()Ljava/util/logging/Logger;
+      30: getstatic     #818                // Field java/util/logging/Level.WARNING:Ljava/util/logging/Level;
+      33: aload_2
+      34: invokevirtual #811                // Method java/util/logging/Logger.log:(Ljava/util/logging/Level;Ljava/lang/String;)V
+      37: aload_0
+      38: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      41: invokeinterface #821,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getBugTrackerURL:()Ljava/lang/String;
+      46: ifnull        76
+      49: aload_0
+      50: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      53: invokeinterface #801,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getLogger:()Ljava/util/logging/Logger;
+      58: getstatic     #818                // Field java/util/logging/Level.WARNING:Ljava/util/logging/Level;
+      61: ldc_w         #823                // String You can report this warning here: {0}
+      64: aload_0
+      65: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      68: invokeinterface #821,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getBugTrackerURL:()Ljava/lang/String;
+      73: invokevirtual #826                // Method java/util/logging/Logger.log:(Ljava/util/logging/Level;Ljava/lang/String;Ljava/lang/Object;)V
+      76: return
+
+  public void error(java.lang.String, java.lang.Throwable);
+    Code:
+       0: aload_0
+       1: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+       4: ldc_w         #828                // String Cannot send an error for an unregistered item!
+       7: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+      10: aload_0
+      11: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      14: invokeinterface #801,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getLogger:()Ljava/util/logging/Logger;
+      19: getstatic     #831                // Field java/util/logging/Level.SEVERE:Ljava/util/logging/Level;
+      22: ldc_w         #833                // String Item \"{0}\" from {1} v{2} has caused an Error!
+      25: iconst_3
+      26: anewarray     #4                  // class java/lang/Object
+      29: dup
+      30: iconst_0
+      31: aload_0
+      32: getfield      #140                // Field id:Ljava/lang/String;
+      35: aastore
+      36: dup
+      37: iconst_1
+      38: aload_0
+      39: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      42: invokeinterface #484,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getName:()Ljava/lang/String;
+      47: aastore
+      48: dup
+      49: iconst_2
+      50: aload_0
+      51: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      54: invokeinterface #777,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getPluginVersion:()Ljava/lang/String;
+      59: aastore
+      60: invokevirtual #836                // Method java/util/logging/Logger.log:(Ljava/util/logging/Level;Ljava/lang/String;[Ljava/lang/Object;)V
+      63: aload_0
+      64: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      67: invokeinterface #821,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getBugTrackerURL:()Ljava/lang/String;
+      72: ifnull        102
+      75: aload_0
+      76: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      79: invokeinterface #801,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getLogger:()Ljava/util/logging/Logger;
+      84: getstatic     #831                // Field java/util/logging/Level.SEVERE:Ljava/util/logging/Level;
+      87: ldc_w         #838                // String You can report it here: {0}
+      90: aload_0
+      91: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+      94: invokeinterface #821,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getBugTrackerURL:()Ljava/lang/String;
+      99: invokevirtual #826                // Method java/util/logging/Logger.log:(Ljava/util/logging/Level;Ljava/lang/String;Ljava/lang/Object;)V
+     102: aload_0
+     103: getfield      #271                // Field addon:Lio/github/thebusybiscuit/slimefun4/api/SlimefunAddon;
+     106: invokeinterface #801,  1          // InterfaceMethod io/github/thebusybiscuit/slimefun4/api/SlimefunAddon.getLogger:()Ljava/util/logging/Logger;
+     111: getstatic     #831                // Field java/util/logging/Level.SEVERE:Ljava/util/logging/Level;
+     114: aload_1
+     115: aload_2
+     116: invokevirtual #841                // Method java/util/logging/Logger.log:(Ljava/util/logging/Level;Ljava/lang/String;Ljava/lang/Throwable;)V
+     119: aload_2
+     120: instanceof    #843                // class java/lang/RuntimeException
+     123: ifeq          142
+     126: aload_2
+     127: checkcast     #843                // class java/lang/RuntimeException
+     130: astore_3
+     131: invokestatic  #847                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getMinecraftVersion:()Lio/github/thebusybiscuit/slimefun4/api/MinecraftVersion;
+     134: getstatic     #853                // Field io/github/thebusybiscuit/slimefun4/api/MinecraftVersion.UNIT_TEST:Lio/github/thebusybiscuit/slimefun4/api/MinecraftVersion;
+     137: if_acmpne     142
+     140: aload_3
+     141: athrow
+     142: return
+
+  public void sendDeprecationWarning(org.bukkit.entity.Player);
+    Code:
+       0: aload_1
+       1: ldc_w         #860                // String The Player must not be null.
+       4: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+       7: invokestatic  #864                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getLocalization:()Lio/github/thebusybiscuit/slimefun4/core/services/LocalizationService;
+      10: aload_1
+      11: ldc_w         #866                // String messages.deprecated-item
+      14: invokevirtual #872                // Method io/github/thebusybiscuit/slimefun4/core/services/LocalizationService.sendMessage:(Lorg/bukkit/command/CommandSender;Ljava/lang/String;)V
+      17: return
+
+  public boolean canUse(org.bukkit.entity.Player, boolean);
+    Code:
+       0: aload_1
+       1: ldc_w         #877                // String The Player cannot be null!
+       4: invokestatic  #124                // Method io/github/thebusybiscuit/slimefun4/libraries/commons/lang/Validate.notNull:(Ljava/lang/Object;Ljava/lang/String;)V
+       7: aload_0
+       8: invokevirtual #879                // Method getState:()Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      11: getstatic     #390                // Field io/github/thebusybiscuit/slimefun4/api/items/ItemState.VANILLA_FALLBACK:Lio/github/thebusybiscuit/slimefun4/api/items/ItemState;
+      14: if_acmpne     19
+      17: iconst_1
+      18: ireturn
+      19: aload_0
+      20: invokevirtual #253                // Method isDisabled:()Z
+      23: ifeq          49
+      26: iload_2
+      27: ifeq          47
+      30: invokestatic  #864                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getLocalization:()Lio/github/thebusybiscuit/slimefun4/core/services/LocalizationService;
+      33: aload_1
+      34: ldc_w         #881                // String messages.disabled-item
+      37: iconst_1
+      38: aload_0
+      39: invokedynamic #891,  0            // InvokeDynamic #17:apply:(Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)Ljava/util/function/UnaryOperator;
+      44: invokevirtual #894                // Method io/github/thebusybiscuit/slimefun4/core/services/LocalizationService.sendMessage:(Lorg/bukkit/command/CommandSender;Ljava/lang/String;ZLjava/util/function/UnaryOperator;)V
+      47: iconst_0
+      48: ireturn
+      49: invokestatic  #259                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getWorldSettingsService:()Lio/github/thebusybiscuit/slimefun4/core/services/PerWorldSettingsService;
+      52: aload_1
+      53: invokeinterface #900,  1          // InterfaceMethod org/bukkit/entity/Player.getWorld:()Lorg/bukkit/World;
+      58: aload_0
+      59: invokevirtual #265                // Method io/github/thebusybiscuit/slimefun4/core/services/PerWorldSettingsService.isEnabled:(Lorg/bukkit/World;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)Z
+      62: ifne          88
+      65: iload_2
+      66: ifeq          86
+      69: invokestatic  #864                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getLocalization:()Lio/github/thebusybiscuit/slimefun4/core/services/LocalizationService;
+      72: aload_1
+      73: ldc_w         #902                // String messages.disabled-in-world
+      76: iconst_1
+      77: aload_0
+      78: invokedynamic #907,  0            // InvokeDynamic #18:apply:(Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)Ljava/util/function/UnaryOperator;
+      83: invokevirtual #894                // Method io/github/thebusybiscuit/slimefun4/core/services/LocalizationService.sendMessage:(Lorg/bukkit/command/CommandSender;Ljava/lang/String;ZLjava/util/function/UnaryOperator;)V
+      86: iconst_0
+      87: ireturn
+      88: invokestatic  #911                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getPermissionsService:()Lio/github/thebusybiscuit/slimefun4/core/services/PermissionsService;
+      91: aload_1
+      92: aload_0
+      93: invokevirtual #917                // Method io/github/thebusybiscuit/slimefun4/core/services/PermissionsService.hasPermission:(Lorg/bukkit/permissions/Permissible;Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)Z
+      96: ifne          116
+      99: iload_2
+     100: ifeq          114
+     103: invokestatic  #864                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getLocalization:()Lio/github/thebusybiscuit/slimefun4/core/services/LocalizationService;
+     106: aload_1
+     107: ldc_w         #919                // String messages.no-permission
+     110: iconst_1
+     111: invokevirtual #922                // Method io/github/thebusybiscuit/slimefun4/core/services/LocalizationService.sendMessage:(Lorg/bukkit/command/CommandSender;Ljava/lang/String;Z)V
+     114: iconst_0
+     115: ireturn
+     116: aload_0
+     117: invokevirtual #924                // Method hasResearch:()Z
+     120: ifeq          191
+     123: aload_1
+     124: invokestatic  #930                // Method io/github/thebusybiscuit/slimefun4/api/player/PlayerProfile.find:(Lorg/bukkit/OfflinePlayer;)Ljava/util/Optional;
+     127: astore_3
+     128: aload_3
+     129: invokevirtual #502                // Method java/util/Optional.isPresent:()Z
+     132: ifne          142
+     135: aload_1
+     136: invokestatic  #934                // Method io/github/thebusybiscuit/slimefun4/api/player/PlayerProfile.request:(Lorg/bukkit/OfflinePlayer;)Z
+     139: pop
+     140: iconst_0
+     141: ireturn
+     142: aload_3
+     143: invokevirtual #504                // Method java/util/Optional.get:()Ljava/lang/Object;
+     146: checkcast     #926                // class io/github/thebusybiscuit/slimefun4/api/player/PlayerProfile
+     149: aload_0
+     150: invokevirtual #936                // Method getResearch:()Lio/github/thebusybiscuit/slimefun4/api/researches/Research;
+     153: invokevirtual #940                // Method io/github/thebusybiscuit/slimefun4/api/player/PlayerProfile.hasUnlocked:(Lio/github/thebusybiscuit/slimefun4/api/researches/Research;)Z
+     156: ifne          189
+     159: iload_2
+     160: ifeq          187
+     163: aload_0
+     164: instanceof    #387                // class io/github/thebusybiscuit/slimefun4/implementation/items/VanillaItem
+     167: ifne          187
+     170: invokestatic  #864                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getLocalization:()Lio/github/thebusybiscuit/slimefun4/core/services/LocalizationService;
+     173: aload_1
+     174: ldc_w         #942                // String messages.not-researched
+     177: iconst_1
+     178: aload_0
+     179: invokedynamic #947,  0            // InvokeDynamic #19:apply:(Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;)Ljava/util/function/UnaryOperator;
+     184: invokevirtual #894                // Method io/github/thebusybiscuit/slimefun4/core/services/LocalizationService.sendMessage:(Lorg/bukkit/command/CommandSender;Ljava/lang/String;ZLjava/util/function/UnaryOperator;)V
+     187: iconst_0
+     188: ireturn
+     189: iconst_1
+     190: ireturn
+     191: iconst_1
+     192: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_1
+       1: instanceof    #2                  // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItem
+       4: ifeq          24
+       7: aload_1
+       8: checkcast     #2                  // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItem
+      11: astore_2
+      12: aload_2
+      13: invokevirtual #409                // Method getId:()Ljava/lang/String;
+      16: aload_0
+      17: invokevirtual #409                // Method getId:()Ljava/lang/String;
+      20: invokevirtual #204                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      23: ireturn
+      24: iconst_0
+      25: ireturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokevirtual #409                // Method getId:()Ljava/lang/String;
+       4: invokevirtual #954                // Method java/lang/String.hashCode:()I
+       7: ireturn
+
+  public static io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem getById(java.lang.String);
+    Code:
+       0: invokestatic  #309                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getRegistry:()Lio/github/thebusybiscuit/slimefun4/core/SlimefunRegistry;
+       3: invokevirtual #322                // Method io/github/thebusybiscuit/slimefun4/core/SlimefunRegistry.getSlimefunItemIds:()Ljava/util/Map;
+       6: aload_0
+       7: invokeinterface #956,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      12: checkcast     #2                  // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItem
+      15: areturn
+
+  public static java.util.Optional<io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem> getOptionalById(java.lang.String);
+    Code:
+       0: aload_0
+       1: invokestatic  #534                // Method getById:(Ljava/lang/String;)Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;
+       4: invokestatic  #962                // Method java/util/Optional.ofNullable:(Ljava/lang/Object;)Ljava/util/Optional;
+       7: areturn
+
+  public static io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem getByItem(org.bukkit.inventory.ItemStack);
+    Code:
+       0: aload_0
+       1: ifnull        14
+       4: aload_0
+       5: invokevirtual #968                // Method org/bukkit/inventory/ItemStack.getType:()Lorg/bukkit/Material;
+       8: getstatic     #974                // Field org/bukkit/Material.AIR:Lorg/bukkit/Material;
+      11: if_acmpne     16
+      14: aconst_null
+      15: areturn
+      16: aload_0
+      17: instanceof    #134                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+      20: ifeq          36
+      23: aload_0
+      24: checkcast     #134                // class io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack
+      27: astore_1
+      28: aload_1
+      29: invokevirtual #138                // Method io/github/thebusybiscuit/slimefun4/api/items/SlimefunItemStack.getItemId:()Ljava/lang/String;
+      32: invokestatic  #534                // Method getById:(Ljava/lang/String;)Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;
+      35: areturn
+      36: invokestatic  #622                // Method io/github/thebusybiscuit/slimefun4/implementation/Slimefun.getItemDataService:()Lio/github/thebusybiscuit/slimefun4/core/services/CustomItemDataService;
+      39: aload_0
+      40: invokevirtual #628                // Method io/github/thebusybiscuit/slimefun4/core/services/CustomItemDataService.getItemData:(Lorg/bukkit/inventory/ItemStack;)Ljava/util/Optional;
+      43: astore_1
+      44: aload_1
+      45: invokevirtual #502                // Method java/util/Optional.isPresent:()Z
+      48: ifeq          62
+      51: aload_1
+      52: invokevirtual #504                // Method java/util/Optional.get:()Ljava/lang/Object;
+      55: checkcast     #200                // class java/lang/String
+      58: invokestatic  #534                // Method getById:(Ljava/lang/String;)Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;
+      61: areturn
+      62: aconst_null
+      63: areturn
+
+  public static java.util.Optional<io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem> getOptionalByItem(org.bukkit.inventory.ItemStack);
+    Code:
+       0: aload_0
+       1: invokestatic  #979                // Method getByItem:(Lorg/bukkit/inventory/ItemStack;)Lio/github/thebusybiscuit/slimefun4/api/items/SlimefunItem;
+       4: invokestatic  #962                // Method java/util/Optional.ofNullable:(Ljava/lang/Object;)Ljava/util/Optional;
+       7: areturn
+
+  public boolean loadDataByDefault();
+    Code:
+       0: aload_0
+       1: getfield      #116                // Field ticking:Z
+       4: ireturn
+
+  private java.lang.String lambda$canUse$2(java.lang.String);
+    Code:
+       0: aload_1
+       1: ldc_w         #982                // String %item%
+       4: aload_0
+       5: invokevirtual #984                // Method getItemName:()Ljava/lang/String;
+       8: invokevirtual #692                // Method java/lang/String.replace:(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+      11: areturn
+
+  private java.lang.String lambda$canUse$1(java.lang.String);
+    Code:
+       0: aload_1
+       1: ldc_w         #987                // String %item_name%
+       4: aload_0
+       5: invokevirtual #984                // Method getItemName:()Ljava/lang/String;
+       8: invokestatic  #992                // Method org/bukkit/ChatColor.stripColor:(Ljava/lang/String;)Ljava/lang/String;
+      11: invokevirtual #692                // Method java/lang/String.replace:(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+      14: areturn
+
+  private java.lang.String lambda$canUse$0(java.lang.String);
+    Code:
+       0: aload_1
+       1: ldc_w         #987                // String %item_name%
+       4: aload_0
+       5: invokevirtual #984                // Method getItemName:()Ljava/lang/String;
+       8: invokestatic  #992                // Method org/bukkit/ChatColor.stripColor:(Ljava/lang/String;)Ljava/lang/String;
+      11: invokevirtual #692                // Method java/lang/String.replace:(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+      14: areturn
+}

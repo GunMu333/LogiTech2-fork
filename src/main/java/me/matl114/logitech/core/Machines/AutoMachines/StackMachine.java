@@ -304,7 +304,7 @@ public class StackMachine extends AbstractAdvancedProcessor implements MultiCraf
                         updateMenu(inv, b, Settings.INIT);
                     },
                     20,
-                    false,
+                    true,
                     0);
             return dh;
         }
@@ -336,7 +336,7 @@ public class StackMachine extends AbstractAdvancedProcessor implements MultiCraf
                         updateMenu(inv, block, mod);
                     },
                     20,
-                    false,
+                    true,
                     0);
             return;
         }
@@ -373,6 +373,19 @@ public class StackMachine extends AbstractAdvancedProcessor implements MultiCraf
                     db.setInt(1, charge == -1 ? energyConsumption : charge);
                     return;
                 } else {
+                    // 堆叠机器列表尚未注册完成(启动初期/第三方附属机器延迟注册)时不清理
+                    // 持久化的机器下标, 否则重启后已保存的模拟机器会被误判移除,
+                    // 需要重新打开界面才能恢复; 延迟重试等待列表就绪
+                    if (getListSize() == 0) {
+                        Schedules.launchSchedules(
+                                () -> {
+                                    updateMenu(inv, block, mod);
+                                },
+                                40,
+                                true,
+                                0);
+                        return;
+                    }
                     int size = getListSize();
                     List<SlimefunItem> lst = getMachineList();
                     String thisId = sfitem.getId();

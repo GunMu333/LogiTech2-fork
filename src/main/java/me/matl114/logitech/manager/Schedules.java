@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.Consumer;
 import lombok.Getter;
+import me.matl114.logitech.core.Registries.RecipeSupporter;
 import me.matl114.logitech.utils.Debug;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
@@ -37,6 +38,12 @@ public class Schedules {
 
         BukkitRunnable postRegisterTask = new BukkitRunnable() {
             public void run() {
+                // 全部物品注册完毕后: 多方块机器相关补注册(仅此阶段执行, 避免与
+                // Slimefun loadItems->load() 的注册重复), 随后重建多方块配方地图
+                RecipeSupporter.registerMissingRecipes(true);
+                // Slimefun loadItems 已在此前完成, 多方块机器的默认配方已全部转换进
+                // recipes, 重建多方块配方地图以补全 init 阶段缺失的部分(如磨石默认配方)
+                RecipeSupporter.rebuildMultiblockTypeRecipes();
                 PostSetupTasks.schedulePostRegister();
             }
         };

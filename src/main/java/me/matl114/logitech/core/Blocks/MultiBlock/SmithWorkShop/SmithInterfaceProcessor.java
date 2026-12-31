@@ -112,7 +112,14 @@ public class SmithInterfaceProcessor extends SmithingInterface implements Machin
                                     trimer.getTrimmerRecipeChoice(),
                                     trimer.getBaseRecipeChoice(),
                                     trimer.getExtraRecipeChoice());
-                            Bukkit.addRecipe(recipe);
+                            try {
+                                Bukkit.addRecipe(recipe);
+                            } catch (IllegalStateException e) {
+                                // 新版 Paper 对重复注册的原版配方抛异常(旧版静默忽略),
+                                // 重复注册来自 matlib 注册流程与 Slimefun loadItems 的双重触发
+                                Debug.logger(
+                                        "[SmithInterface] 原版配方重复注册, 已跳过: " + item.getId());
+                            }
                         } else {
                             BukkitUtils.sendRecipeToVanilla(item, SmithingTrimRecipe.class);
                         }

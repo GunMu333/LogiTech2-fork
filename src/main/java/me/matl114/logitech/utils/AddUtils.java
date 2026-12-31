@@ -95,6 +95,37 @@ public class AddUtils {
         }
     };
 
+    private static final Pattern HEX_HASH = Pattern.compile("&#([0-9A-Fa-f]{6})");
+    private static final Pattern HEX_X_RAW = Pattern.compile("&x([0-9A-Fa-f]{6})");
+
+    /**
+     * 将文本中的颜色代码统一翻译为 Bukkit 可渲染的 § 形式, 兼容:
+     * &#RRGGBB / &xRRGGBB (不带分隔符的 hex) 、&x&R&R&G&G&B&B (标准 hex) 、&a 等传统代码.
+     * 已是 § 形式的文本不含 '&' 时原样返回, 可安全重复调用.
+     */
+    public static String translateColorCodes(String str) {
+        if (str == null || str.isEmpty() || str.indexOf('&') < 0) {
+            return str;
+        }
+        str = replaceHexPattern(HEX_HASH, str);
+        str = replaceHexPattern(HEX_X_RAW, str);
+        return ChatColor.translateAlternateColorCodes('&', str);
+    }
+
+    private static String replaceHexPattern(Pattern pattern, String str) {
+        Matcher matcher = pattern.matcher(str);
+        StringBuilder sb = new StringBuilder();
+        while (matcher.find()) {
+            StringBuilder hex = new StringBuilder("§x");
+            for (int i = 0; i < 6; i++) {
+                hex.append('§').append(Character.toUpperCase(matcher.group(1).charAt(i)));
+            }
+            matcher.appendReplacement(sb, Matcher.quoteReplacement(hex.toString()));
+        }
+        matcher.appendTail(sb);
+        return sb.toString();
+    }
+
     public static String resolveRGB(int rgb) {
         if (rgb > 16777216) {
             rgb = 16777216;
@@ -149,6 +180,11 @@ public class AddUtils {
     }
 
     public static String colorful(String str) {
+        // 文本自带颜色代码时直接返回, 逐字符插入 RGB 前缀会打断已有的 & 代码/hex 代码,
+        // 导致颜色代码以字面形式残留在物品名里(如 &b防暴盾牌)
+        if (str == null || str.indexOf('&') >= 0 || str.indexOf('§') >= 0) {
+            return str;
+        }
         int len = str.length() - 1;
         if (len <= 0) {
             return resolveRGB(START_CODE) + str;
@@ -444,9 +480,15 @@ public class AddUtils {
 
     public static SlimefunItemStack themed(
             String id, ItemStack itemStack, Theme themeType, String name, List<String> lore) {
-        List<String> finallist = themeType.LORE_DEC.decorator(lore);
+        List<String> finallist = new ArrayList<>(themeType.LORE_DEC.decorator(lore));
+        for (int i = 0; i < finallist.size(); i++) {
+            finallist.set(i, translateColorCodes(finallist.get(i)));
+        }
         return new SlimefunItemStack(
-                idDecorator(id), itemStack, themeType.NAME_DEC.decorate(name), finallist.toArray(String[]::new));
+                idDecorator(id),
+                itemStack,
+                translateColorCodes(themeType.NAME_DEC.decorate(name)),
+                finallist.toArray(String[]::new));
     }
 
     public static ItemStack themed(Material material, Theme themeType, String name, String... lore) {
@@ -462,8 +504,14 @@ public class AddUtils {
     }
 
     public static ItemStack themed(ItemStack itemStack, Theme themeType, String name, List<String> lore) {
-        List<String> finallist = themeType.LORE_DEC.decorator(lore);
-        return new CustomItemStack(itemStack, themeType.NAME_DEC.decorate(name), finallist.toArray(String[]::new));
+        List<String> finallist = new ArrayList<>(themeType.LORE_DEC.decorator(lore));
+        for (int i = 0; i < finallist.size(); i++) {
+            finallist.set(i, translateColorCodes(finallist.get(i)));
+        }
+        return new CustomItemStack(
+                itemStack,
+                translateColorCodes(themeType.NAME_DEC.decorate(name)),
+                finallist.toArray(String[]::new));
     }
 
     public static ItemStack themed(Material material, String name, String... lore) {

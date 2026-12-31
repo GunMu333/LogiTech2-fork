@@ -109,8 +109,7 @@ public class AdvanceRecipeCrafter extends AbstractAdvancedProcessor implements R
                         this.machineRecipes = new ArrayList<>();
                         for (RecipeType rt : this.craftType) {
                             if (rt != null) {
-                                List<MachineRecipe> rep = RecipeSupporter.PROVIDED_UNSHAPED_RECIPES.get(rt);
-                                if (rep == null) rep = new ArrayList<>();
+                                List<MachineRecipe> rep = getOrInitRecipes(rt);
                                 this.machineRecipes.addAll(rep);
                             }
                         }
@@ -121,8 +120,7 @@ public class AdvanceRecipeCrafter extends AbstractAdvancedProcessor implements R
                     for (int i = 0; i < this.craftType.length; i++) {
                         RecipeType rt = this.craftType[i];
                         if (rt != null) {
-                            List<MachineRecipe> rep = RecipeSupporter.PROVIDED_UNSHAPED_RECIPES.get(rt);
-                            if (rep == null) rep = new ArrayList<>();
+                            List<MachineRecipe> rep = getOrInitRecipes(rt);
                             this.machineRecipes.addAll(rep);
                         }
                     }
@@ -130,6 +128,25 @@ public class AdvanceRecipeCrafter extends AbstractAdvancedProcessor implements R
             }
         }
         return this.machineRecipes;
+    }
+
+    /**
+     * 读取配方类型的配方列表, 为空时懒加载兜底重建.
+     * 第三方附属类型(如无尽工作台)的配方仅在启动时按当时注册表填充一次,
+     * 启动时序异常会导致列表为空且永不重建, 机器表现为"无法读取配方".
+     */
+    private List<MachineRecipe> getOrInitRecipes(RecipeType rt) {
+        List<MachineRecipe> rep = RecipeSupporter.PROVIDED_UNSHAPED_RECIPES.get(rt);
+        if (rep == null || rep.isEmpty()) {
+            try {
+                RecipeSupporter.initUnshapedRecipes(rt);
+            } catch (Throwable t) {
+                Debug.debug("AdvanceRecipeCrafter initUnshapedRecipes failed for " + rt + ": " + t);
+            }
+            rep = RecipeSupporter.PROVIDED_UNSHAPED_RECIPES.get(rt);
+        }
+        if (rep == null) rep = new ArrayList<>();
+        return rep;
     }
 
     public ItemStack getProgressBar() {
@@ -332,12 +349,13 @@ public class AdvanceRecipeCrafter extends AbstractAdvancedProcessor implements R
     public void updateMenu(BlockMenu menu, Block block, Settings mod) {
         SlimefunBlockData data = DataCache.safeLoadBlock(menu.getLocation());
         if (data == null) {
+            // 菜单操作必须主线程执行
             Schedules.launchSchedules(
                     () -> {
                         updateMenu(menu, block, mod);
                     },
                     20,
-                    false,
+                    true,
                     0);
             return;
         }

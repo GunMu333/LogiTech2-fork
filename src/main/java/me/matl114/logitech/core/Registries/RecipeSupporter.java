@@ -6,9 +6,11 @@ import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun4.core.attributes.EnergyNetComponent;
 import io.github.thebusybiscuit.slimefun4.core.attributes.RandomMobDrop;
+import io.github.thebusybiscuit.slimefun4.core.multiblocks.MultiBlock;
 import io.github.thebusybiscuit.slimefun4.core.multiblocks.MultiBlockMachine;
 import io.github.thebusybiscuit.slimefun4.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun4.implementation.SlimefunItems;
+import io.github.thebusybiscuit.slimefun4.implementation.items.altar.AncientAltar;
 import io.github.thebusybiscuit.slimefun4.implementation.items.altar.AltarRecipe;
 import io.github.thebusybiscuit.slimefun4.implementation.items.blocks.Composter;
 import io.github.thebusybiscuit.slimefun4.implementation.items.blocks.Crucible;
@@ -55,6 +57,227 @@ public class RecipeSupporter {
             initRecipeSupportor();
             Debug.logger("[RecipeSupporter] Recipe supportor initialized");
         }
+    }
+
+    /**
+     * postRegister 阶段重建多方块类型的配方地图.
+     * init 阶段(initRecipeSupportor)构建配方地图时, Slimefun 的 PostSetup.loadItems
+     * 尚未执行, 多方块机器的默认配方还未由 load() 从 displayRecipes 转换进 recipes;
+     * postRegister 阶段(loadItems 之后)重新读取并覆盖, 即可获得全量配方.
+     * 多方块机器的补注册仅在 updateMaps=true(postRegister) 时执行,
+     * init 阶段抢先注册会与 Slimefun loadItems->load() 的注册重复.
+     */
+    /**
+     * postRegister 阶段重建多方块类型的配方地图.
+     * init 阶段(initRecipeSupportor)构建配方地图时, Slimefun 2026.1+ 的
+     * PostSetup.loadItems 尚未执行, 多方块机器(如磨石)的默认配方还未由
+     * load() 从 displayRecipes 转换进 recipes, 导致构建出的配方不全;
+     * postRegister 阶段(loadItems 之后)重新读取并覆盖, 即可获得全量配方.
+     */
+    public static void rebuildMultiblockTypeRecipes() {
+        for (Map.Entry<RecipeType, MultiBlockMachine> entry : MULTIBLOCK_RECIPETYPES.entrySet()) {
+            RecipeType recipeType = entry.getKey();
+            MultiBlockMachine mb = entry.getValue();
+            if (mb == null) {
+                // ANCIENT_ALTAR 占位类型: AltarRecipe 在 loadItems 时才注册完整, 此处按全量重建
+                try {
+                    buildAncientAltarMaps(recipeType);
+                } catch (Throwable t) {
+                    Debug.logger("[RecipeSupporter] 重建远古祭坛配方失败: " + t);
+                }
+                continue;
+            }
+            try {
+                List<ItemStack[]> recipeInputs = RecipeType.getRecipeInputList(mb);
+                List<MachineRecipe> recipes = new ArrayList<>();
+                List<MachineRecipe> shapedrecipes = new ArrayList<>();
+                List<ItemStack[]> seenInputs = new ArrayList<>();
+                List<ItemStack> seenOutputs = new ArrayList<>();
+                for (ItemStack[] recipeInput : recipeInputs) {
+                    ItemStack recipeOutput = RecipeType.getRecipeOutputList(mb, recipeInput);
+                    // 去重: 物品配方可能被双重注册, 输入输出完全一致才视为重复
+                    boolean duplicate = false;
+                    for (int s = 0; s < seenInputs.size(); s++) {
+                        if (isSameRecipePair(recipeInput, recipeOutput, seenInputs.get(s), seenOutputs.get(s))) {
+                            duplicate = true;
+                            break;
+                        }
+                    }
+                    if (duplicate) continue;
+                    seenInputs.add(recipeInput);
+                    seenOutputs.add(recipeOutput);
+                    recipes.add(MachineRecipeUtils.stackFromMultiBlock(recipeInput, mb, -1));
+                    shapedrecipes.add(MachineRecipeUtils.shapeFromMultiBlock(recipeInput, mb, -1));
+                }
+                PROVIDED_SHAPED_RECIPES.put(recipeType, shapedrecipes);
+                PROVIDED_UNSHAPED_RECIPES.put(recipeType, recipes);
+                MULTIBLOCK_RECIPES.put(mb, recipes);
+            } catch (Throwable t) {
+                Debug.logger(
+                        "[RecipeSupporter] 重建多方块配方失败: " + mb.getId() + " - " + t);
+            }
+        }
+        // 补全机器列表: 部分多方块机器没有 SlimefunItem 产物承载(其 recipeType 不会进入
+        // RECIPE_TYPES), init 段不会为它们构建条目, 导致快捷机器的指南列表缺机器;
+        // 此处直接遍历注册表补全(含仅靠默认配方运转的机器), 旧版下这些机器已存在则跳过
+        for (MultiBlock multiBlock : Slimefun.getRegistry().getMultiBlocks()) {
+            if (!(multiBlock.getSlimefunItem() instanceof MultiBlockMachine mbm)) continue;
+            if (BLACKLIST_MULTIBLOCK.contains(mbm) || MULTIBLOCK_RECIPES.containsKey(mbm)) continue;
+            try {
+                List<ItemStack[]> recipeInputs = RecipeType.getRecipeInputList(mbm);
+                List<MachineRecipe> recipes = new ArrayList<>();
+                List<MachineRecipe> shapedrecipes = new ArrayList<>();
+                List<ItemStack[]> seenInputs = new ArrayList<>();
+                List<ItemStack> seenOutputs = new ArrayList<>();
+                for (ItemStack[] recipeInput : recipeInputs) {
+                    ItemStack recipeOutput = RecipeType.getRecipeOutputList(mbm, recipeInput);
+                    boolean duplicate = false;
+                    for (int s = 0; s < seenInputs.size(); s++) {
+                        if (isSameRecipePair(recipeInput, recipeOutput, seenInputs.get(s), seenOutputs.get(s))) {
+                            duplicate = true;
+                            break;
+                        }
+                    }
+                    if (duplicate) continue;
+                    seenInputs.add(recipeInput);
+                    seenOutputs.add(recipeOutput);
+                    recipes.add(MachineRecipeUtils.stackFromMultiBlock(recipeInput, mbm, -1));
+                    shapedrecipes.add(MachineRecipeUtils.shapeFromMultiBlock(recipeInput, mbm, -1));
+                }
+                MULTIBLOCK_RECIPES.put(mbm, recipes);
+            } catch (Throwable t) {
+                Debug.logger(
+                        "[RecipeSupporter] 补全多方块机器列表失败: " + mbm.getId() + " - " + t);
+            }
+        }
+        Debug.logger("[RecipeSupporter] 多方块机器列表补全完成, 共 "
+                + MULTIBLOCK_RECIPES.size() + " 台");
+    }
+
+    /**
+     * 补注册缺失的配方.
+     * CustomRecipeType 仅在 init 阶段(initRecipeSupportor)补注册; 多方块机器相关补注册
+     * 仅在 postRegister 阶段执行——Slimefun 的 loadItems->load() 会注册物品配方并将
+     * displayRecipes 转换为真实配方(新旧版本行为一致), init 阶段抢先注册会与之重复,
+     * 导致所有多方块机器的配方翻倍. updateMaps=true 时可安全重复调用(幂等).
+     */
+    public static void registerMissingRecipes(boolean updateMaps) {
+        for (SlimefunItem regItem : Slimefun.getRegistry().getAllSlimefunItems()) {
+            try {
+                RecipeType regType = regItem.getRecipeType();
+                ItemStack output = regItem.getRecipeOutput();
+                if (regType == null || output == null || BLACKLIST_RECIPETYPES.contains(regType)) continue;
+                ItemStack[] recipe = regItem.getRecipe();
+                if (regType instanceof CustomRecipeType crp) {
+                    // 自定义类型仅在 init 阶段(initRecipeSupportor)补注册: 其注册会触发副作用
+                    // (如向原版注册锻造配方), postRegister 阶段物品已正常注册过, 再次补注册
+                    // 会导致重复注册异常(如 SUPER_COBALT_PICKAXE 的 Duplicate recipe)
+                    if (updateMaps) continue;
+                    if (crp.getRecipes().containsKey(recipe)) continue;
+                    crp.register(recipe, output);
+                } else if (updateMaps && regType.getMachine() instanceof MultiBlockMachine mbm) {
+                    boolean exists = mbm.getRecipes().stream().anyMatch(registered -> registered == recipe);
+                    if (!exists) {
+                        regType.register(recipe, output);
+                        PROVIDED_UNSHAPED_RECIPES
+                                .computeIfAbsent(regType, k -> new ArrayList<>())
+                                .add(MachineRecipeUtils.stackFromMultiBlock(recipe, mbm, -1));
+                        PROVIDED_SHAPED_RECIPES
+                                .computeIfAbsent(regType, k -> new ArrayList<>())
+                                .add(MachineRecipeUtils.shapeFromMultiBlock(recipe, mbm, -1));
+                    }
+                }
+            } catch (Throwable t) {
+                Debug.logger(
+                        "[RecipeSupporter] 补注册物品配方失败: "
+                                + regItem.getId() + " - " + t);
+            }
+        }
+        if (!updateMaps) return;
+        // 仅 postRegister 阶段兜底: 将多方块机器 displayRecipes 中未被 load() 转换的
+        // 默认配方补进 recipes(正常情况下 load() 已全部处理, 此处全部跳过)
+        for (MultiBlock multiBlock : Slimefun.getRegistry().getMultiBlocks()) {
+            if (!(multiBlock.getSlimefunItem() instanceof MultiBlockMachine mbm)) continue;
+            List<ItemStack[]> registered = mbm.getRecipes();
+            List<ItemStack> display = mbm.getDisplayRecipes();
+            int before = registered.size();
+            for (int i = 0; i + 1 < display.size(); i += 2) {
+                ItemStack input = display.get(i);
+                ItemStack displayOutput = display.get(i + 1);
+                if (input == null || displayOutput == null) continue;
+                // 1长数组(单输入)用引用对比; 多格数组(如物品配方注册的3x3布局)用 isSimilar
+                // 对比首格, 避免同一配方经物品注册与显示转换两路重复进入 recipes
+                boolean exists = registered.stream()
+                        .anyMatch(r -> r != null && r.length > 0 && r[0] != null
+                                && (r.length == 1 ? r[0] == input : r[0].isSimilar(input)));
+                if (exists) continue;
+                SlimefunItem inputItem = SlimefunItem.getByItem(input);
+                SlimefunItem outputItem = SlimefunItem.getByItem(displayOutput);
+                if (inputItem != null && inputItem.isDisabled()) continue;
+                if (outputItem != null && outputItem.isDisabled()) continue;
+                mbm.addRecipe(new ItemStack[] {input}, displayOutput);
+            }
+            if (registered.size() != before) {
+                Debug.logger(
+                        "[RecipeSupporter] 已为多方块机器 "
+                                + mbm.getId()
+                                + " 补全 "
+                                + (registered.size() - before) / 2
+                                + " 条默认配方");
+            }
+        }
+    }
+
+    /**
+     * 构建 ANCIENT_ALTAR 类型的配方地图. 仅用于 2025.1+ 重构后的 AncientAltar
+     * (旧版祭坛仍是 MultiBlockMachine, 走通用多方块路径不会进入此处).
+     * AltarRecipe 在 Slimefun loadItems 时才注册完整, init 阶段 AltarRecipe 为空时
+     * 反向收集物品配方兜底, postRegister 阶段(重建配方地图时)按全量重建.
+     */
+    private static void buildAncientAltarMaps(RecipeType recipeType) {
+        if (!(recipeType.getMachine() instanceof AncientAltar modernAltar)) return;
+        List<MachineRecipe> recipes = new ArrayList<>();
+        List<MachineRecipe> shapedrecipes = new ArrayList<>();
+        if (modernAltar.getRecipes().isEmpty()) {
+            // 兼容 2026.1 init 阶段: AltarRecipe 未注册时, 反向收集
+            // recipeType 为 ANCIENT_ALTAR 的物品配方(3x3 布局中心为 catalyst)
+            for (SlimefunItem altarProduct
+                    : RECIPETYPE_TO_ITEMS.getOrDefault(recipeType, new ArrayList<>(0))) {
+                ItemStack output = altarProduct.getRecipeOutput();
+                if (output == null) continue;
+                ItemStack[] inputArr = altarProduct.getRecipe();
+                recipes.add(MachineRecipeUtils.stackFrom(-1, inputArr, Utils.array(output)));
+                shapedrecipes.add(MachineRecipeUtils.shapeFrom(-1, inputArr, Utils.array(output)));
+            }
+        }
+        for (AltarRecipe altarRecipe : modernAltar.getRecipes()) {
+            // 与机器导入路径保持一致: 8个基座物品, 在中心(index 4)插入 catalyst
+            List<ItemStack> inputs = new ArrayList<>(altarRecipe.getInput());
+            inputs.add(4, altarRecipe.getCatalyst());
+            ItemStack[] inputArr = inputs.toArray(new ItemStack[inputs.size()]);
+            recipes.add(MachineRecipeUtils.stackFrom(-1, inputArr, Utils.array(altarRecipe.getOutput())));
+            shapedrecipes.add(MachineRecipeUtils.shapeFrom(-1, inputArr, Utils.array(altarRecipe.getOutput())));
+        }
+        PROVIDED_SHAPED_RECIPES.put(recipeType, shapedrecipes);
+        PROVIDED_UNSHAPED_RECIPES.put(recipeType, recipes);
+    }
+
+    /**
+     * 判断两条配方是否为同一配方: 输入与输出的首格需 类型/元数据(isSimilar)/数量 完全一致.
+     * isSimilar 不比较数量, 同输入同物品但数量不同的配方(如 金粒x1 与 金粒x4)不会被误合并.
+     */
+    private static boolean isSameRecipePair(
+            ItemStack[] inputA, ItemStack outputA, ItemStack[] inputB, ItemStack outputB) {
+        if (inputA == null || inputB == null || inputA.length == 0 || inputB.length == 0) return false;
+        ItemStack inA = inputA[0], inB = inputB[0];
+        if (inA == null || inB == null) return false;
+        if (inA.getType() != inB.getType() || !inA.isSimilar(inB) || inA.getAmount() != inB.getAmount()) {
+            return false;
+        }
+        if (outputA == null || outputB == null) return outputA == outputB;
+        return outputA.getType() == outputB.getType()
+                && outputA.isSimilar(outputB)
+                && outputA.getAmount() == outputB.getAmount();
     }
 
     public static final SlimefunAddon PLUGIN = MyAddon.getInstance();
@@ -1315,6 +1538,9 @@ public class RecipeSupporter {
         Iterator<Recipe> recipeIterator = PLUGIN.getJavaPlugin().getServer().recipeIterator();
         while (recipeIterator.hasNext()) {
             Recipe next = recipeIterator.next();
+            // 单条原版配方转换异常(新版 Paper 可能引入未知 Recipe 实现或异常 RecipeChoice)
+            // 不应中断整体导入
+            try {
             if (next instanceof ShapedRecipe sr) {
                 String[] shape = sr.getShape();
                 int len1 = shape.length;
@@ -1433,6 +1659,9 @@ public class RecipeSupporter {
                     }
                 }
             }
+            } catch (Throwable t) {
+                Debug.logger("[RecipeSupporter] 原版配方导入跳过异常条目: " + t);
+            }
         }
 
         // 处理Slimefun物品
@@ -1455,6 +1684,10 @@ public class RecipeSupporter {
         // 添加自定义配方类型
         RECIPE_TYPES.addAll(CustomRecipeType.getCustomRecipeTypes());
 
+        // 检查并补注册自定义类型缺失的配方 (多方块机器的补注册仅在 postRegister 阶段执行,
+        // init 阶段抢先注册会与 Slimefun loadItems->load() 的注册重复导致配方翻倍)
+        registerMissingRecipes(false);
+
         // 处理多方块机器配方
         for (RecipeType recipeType : RECIPE_TYPES) {
             if (!BLACKLIST_RECIPETYPES.contains(recipeType)) { // not in black list
@@ -1464,7 +1697,8 @@ public class RecipeSupporter {
                     List<MachineRecipe> recipes = new ArrayList<>();
                     List<MachineRecipe> shapedrecipes = new ArrayList<>();
                     for (ItemStack[] recipeInput : recipeInputs) {
-                        recipes.add(MachineRecipeUtils.stackFromMultiBlock(recipeInput, mb, -1));
+                        MachineRecipe machineRecipe = MachineRecipeUtils.stackFromMultiBlock(recipeInput, mb, -1);
+                        recipes.add(machineRecipe);
                         shapedrecipes.add(MachineRecipeUtils.shapeFromMultiBlock(recipeInput, mb, -1));
                     }
                     // 注册"特殊配方类型"的配方
@@ -1474,6 +1708,12 @@ public class RecipeSupporter {
                     PROVIDED_UNSHAPED_RECIPES.put(recipeType, recipes);
                     // 存储多方块机器的配方
                     MULTIBLOCK_RECIPES.put((MultiBlockMachine) sfitem, recipes);
+                } else if (recipeType == RecipeType.ANCIENT_ALTAR && sfitem instanceof AncientAltar) {
+                    // Slimefun 2025.1+ 重构: AncientAltar 不再继承 MultiBlockMachine,
+                    // 旧版中 AncientAltar 仍是 MultiBlockMachine, 走上方分支, 不会进入此处
+                    // 占位: 使普通物品配方段跳过该类型, 与旧版 MultiBlockMachine 行为一致
+                    MULTIBLOCK_RECIPETYPES.put(recipeType, null);
+                    buildAncientAltarMaps(recipeType);
                 }
             }
         }
@@ -2476,7 +2716,13 @@ public class RecipeSupporter {
         return null;
     }
 
-    private static void initUnshapedRecipes(RecipeType type) {
+    /**
+     * 按配方类型重建无序配方列表(遍历注册表中该类型的全部物品).
+     * 供机器在自身配方源为空时懒加载兜底: 第三方附属类型(如无尽工作台)的配方仅在
+     * 启动 init 阶段按当时注册表填充一次, 启动时序异常会导致列表为空且永不重建.
+     * 注意: 不要对多方块机器类型调用(其配方需经 stackFromMultiBlock 转换).
+     */
+    public static void initUnshapedRecipes(RecipeType type) {
         List<MachineRecipe> recipes_test = PROVIDED_UNSHAPED_RECIPES.get(type);
         if (recipes_test == null || recipes_test.size() == 0 || SUPPORTED_UNSHAPED_RECIPETYPE.contains(type)) {
             PROVIDED_UNSHAPED_RECIPES.put(type, new ArrayList<>());

@@ -299,7 +299,10 @@ public abstract class SpecialCrafter extends AbstractAdvancedProcessor implement
 
     public DataMenuClickHandler createDataHolder() {
         return new DataMenuClickHandler() {
-            int[] intdata = new int[3];
+            // 初始为-1表示尚未解析: 服务器重启后菜单实例重建时,解析(newMenuInstance->parseRecipe)
+            // 是通过BlockMenuPreset.newInstance的runSync延迟执行的,ticker可能先于解析运行,
+            // 若默认0会导致getRecipe()错误返回"第一个类型的第0条配方"并按错误配方合成
+            int[] intdata = {-1, -1, 0};
             Object[] objectdata = new Object[3];
 
             public int getInt(int i) {
@@ -390,6 +393,19 @@ public abstract class SpecialCrafter extends AbstractAdvancedProcessor implement
         ItemGreedyConsumer[] fastCraft = null;
         if (currentOperation == null) {
             MachineRecipe next = getRecipe(inv);
+            if (next == null) {
+                // 自愈解析: 重启后配方状态(内存handler)丢失,正常由newMenuInstance延迟重建;
+                // 若该延迟解析被异常中断会被上层吞掉导致永久失效,此处未解析时每tick重试
+                DataMenuClickHandler dh = getDataHolder(null, inv);
+                if (dh.getInt(0) < 0) {
+                    try {
+                        parseRecipe(inv);
+                    } catch (Throwable t) {
+                        Debug.debug("SpecialCrafter parseRecipe retry failed: " + t);
+                    }
+                    next = getRecipe(inv);
+                }
+            }
             if (next == null) {
                 if (inv.hasViewer()) {
                     inv.replaceExistingItem(21, MenuUtils.PROCESSOR_NULL);

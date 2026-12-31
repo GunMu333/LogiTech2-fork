@@ -11,6 +11,7 @@ import java.util.Optional;
 import me.matl114.logitech.core.AddSlimefunItems;
 import me.matl114.logitech.manager.Schedules;
 import me.matl114.logitech.utils.Algorithms.PairList;
+import me.matl114.logitech.utils.Debug;
 import me.matl114.logitech.utils.UtilClass.RecipeClass.ShapedMachineRecipe;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -223,7 +224,13 @@ public class BukkitUtils {
         } else {
             recipe = new SmithingTransformRecipe(key, output, input1, input2, input3);
         }
-        Bukkit.addRecipe(recipe);
+        try {
+            Bukkit.addRecipe(recipe);
+        } catch (IllegalStateException e) {
+            // 新版 Paper 对重复注册的原版配方抛异常(旧版静默忽略), 重复注册来自
+            // Slimefun loadItems 与附属自身注册流程的双重触发, 此处静默跳过即可
+            Debug.logger("[BukkitUtils] 原版配方重复注册, 已跳过: " + key.getKey());
+        }
     }
 
     public static void executeSync(Runnable runnable) {

@@ -14,7 +14,6 @@ import me.matl114.logitech.core.Machines.Abstracts.AbstractMachine;
 import me.matl114.logitech.utils.AddUtils;
 import me.matl114.logitech.utils.Debug;
 import me.matl114.logitech.utils.Utils;
-import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.MachineRecipe;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
 import org.bukkit.Material;
@@ -155,37 +154,21 @@ public class AntiLogicMolecularReconstructor extends AbstractMachine {
         });
     }
 
-    protected MachineRecipe findRecipe(BlockMenu menu) {
-        boolean hasVirtualWorld = false;
-        ItemStack mainInput = null;
-
-        for (int slot : INPUT_SLOT) {
-            ItemStack item = menu.getItemInSlot(slot);
-            if (item != null && !item.getType().isAir()) {
-                if (mainInput == null) {
-                    mainInput = item;
-                }
-                SlimefunItem sfItem = SlimefunItem.getByItem(item);
-                if (sfItem != null && AddItem.VIRTUALWORLD != null && sfItem.getId().equals(AddItem.VIRTUALWORLD.getItemId())) {
-                    hasVirtualWorld = true;
-                }
-            }
-        }
-
-        if (mainInput == null || mainInput.getType().isAir()) {
-            return null;
-        }
-
-        return new MachineRecipe(0, new ItemStack[]{mainInput.clone()}, new ItemStack[] {processOutput(mainInput, hasVirtualWorld)});
-    }
-
-    private ItemStack processOutput(ItemStack input, boolean hasVirtualWorld) {
+    private ItemStack processOutput(BlockMenu menu, ItemStack input, boolean hasVirtualWorld) {
         double rand = random.nextDouble();
-        
+
         if (hasVirtualWorld && rand < 0.05) {
             if (random.nextDouble() < 0.01) {
                 Debug.debug("机器熔毁！");
-                return new CustomItemStack(Material.FIRE, "&4机器熔毁!", "&c机器因逻辑崩溃而熔毁");
+                // 熔毁: 输出槽的所有格子(每格算1个)都被覆盖为黑曜石
+                // 熔毁产物必须是合法物品: Material.FIRE 不是有效物品材质(isItem()==false),
+                // 进入菜单/持久化保存/第三方货运遍历时都可能抛异常,连累整个方块的数据保存
+                ItemStack melt = new CustomItemStack(
+                        Material.OBSIDIAN, "&4机器熔毁!", "&c机器因逻辑崩溃而熔毁", "&7(请勿使用)");
+                for (int slot : OUTPUT_SLOT) {
+                    menu.replaceExistingItem(slot, melt.clone());
+                }
+                return null;
             }
             return new ItemStack(input.getType(), 64);
         }
@@ -307,7 +290,7 @@ public class AntiLogicMolecularReconstructor extends AbstractMachine {
                 }
 
                 // 生成输出
-                ItemStack output = processOutput(inputItem, hasVirtualWorld);
+                ItemStack output = processOutput(menu, inputItem, hasVirtualWorld);
                 
                 // 再次检查输出空间
                 hasOutputSpace = hasEmptyOutputSlot(menu);
