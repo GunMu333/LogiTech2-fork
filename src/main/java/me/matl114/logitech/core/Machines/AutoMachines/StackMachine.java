@@ -150,13 +150,16 @@ public class StackMachine extends AbstractAdvancedProcessor implements MultiCraf
                     BW_LIST_ENERGYCOMSUME[i] = e.getValue();
                     ++i;
                 }
-                Debug.debug("StackMachine初始化完成, 找到 " + currentSize + " 个堆叠机器:");
+                Debug.logger("StackMachine初始化完成, 找到 " + currentSize + " 个堆叠机器:");
                 if (currentSize > 0) {
+                    StringBuilder sb = new StringBuilder();
                     for (int j = 0; j < BW_LIST.size(); j++) {
-                        Debug.debug("  " + (j + 1) + ". " + BW_LIST.get(j).getId());
+                        if (j > 0) sb.append(", ");
+                        sb.append(BW_LIST.get(j).getId());
                     }
+                    Debug.logger("StackMachine列表: " + sb);
                 } else {
-                    Debug.debug("警告: STACKMACHINE_LIST 为空! 请检查 LogiTechStackSupport 是否正确初始化");
+                    Debug.logger("警告: STACKMACHINE_LIST 为空! 请检查 LogiTechStackSupport 是否正确初始化");
                 }
             }
             hasInit = true;

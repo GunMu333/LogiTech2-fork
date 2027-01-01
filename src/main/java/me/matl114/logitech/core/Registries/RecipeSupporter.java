@@ -24,6 +24,7 @@ import me.matl114.logitech.core.AddSlimefunItems;
 import me.matl114.logitech.core.Registries.AddDepends;
 import me.matl114.logitech.core.Items.SpecialItems.EntityFeat;
 import me.matl114.logitech.core.Machines.Abstracts.AbstractMachine;
+import me.matl114.logitech.core.Machines.Abstracts.AbstractManual;
 import me.matl114.logitech.core.Machines.Abstracts.AbstractTransformer;
 import me.matl114.logitech.core.Machines.AutoMachines.AEMachine;
 import me.matl114.logitech.core.Machines.AutoMachines.EMachine;
@@ -832,8 +833,32 @@ public class RecipeSupporter {
     // 配方类型图标
     public static final HashMap<RecipeType, ItemStack> RECIPETYPE_ICON = new LinkedHashMap<>();
 
-    // 黑名单堆叠机器
+    // 黑名单堆叠机器: 命中的机器不会出现在可堆叠机器/生成器列表中(含多方块核心)
     public static final HashSet<SlimefunItem> BLACKLIST_STACKMACHINE = new LinkedHashSet<>();
+
+    // 黑名单堆叠机器ID(存装饰后的真实注册ID): 按ID排除不依赖注册时序, 覆盖所有入列路径(含重扫/配置)
+    // 注意: 物品ID经 AddUtils.idDecorator 装饰后带附属前缀(如 LOGITECH_), 此处必须统一装饰后再比较
+    public static final Set<String> BLACKLIST_STACKMACHINE_IDS = new LinkedHashSet<>() {
+        {
+            add(AddUtils.idDecorator("SOLAR_REACTOR")); // 超新星模拟器(多方块核心)
+            add(AddUtils.idDecorator("TRANSMUTATOR")); // 元素嬗变机(多方块)
+        }
+    };
+
+    /**
+     * 判断机器是否被排除出可堆叠机器/生成器列表.
+     * 所有向 STACKMACHINE_LIST / STACKMGENERATOR_LIST 写入的路径都必须先经过此判定,
+     * 否则会被其它注册路径(反射扫描/重扫/配置)重新加入.
+     * 快捷机器(AbstractManual)整类排除: 其工作方式是GUI内手动选择配方, 不适合被堆叠模拟.
+     */
+    public static boolean isStackableExcluded(SlimefunItem item) {
+        if (item == null) {
+            return true;
+        }
+        return item instanceof AbstractManual
+                || BLACKLIST_STACKMACHINE_IDS.contains(item.getId())
+                || BLACKLIST_STACKMACHINE.contains(item);
+    }
 
     // 黑名单机器类
     public static final HashSet<Class> BLACKLIST_MACHINECLASS = new HashSet<>() {
@@ -1246,6 +1271,12 @@ public class RecipeSupporter {
             }
             boolean isGeo = "GEO".equalsIgnoreCase(recipetype);
             if (type == null && !isGeo) {
+                continue;
+            }
+            // 黑名单/快捷机器不允许通过配置重新加入堆叠列表(移除类配置仍然生效)
+            if (!type.startsWith("no") && isStackableExcluded(machine)) {
+                if (forceload)
+                    Debug.logger("MACHINE CONFIG: %s 已被排除出堆叠机器, 忽略其堆叠配置".formatted(machineId));
                 continue;
             }
             // recipetype: GEO 的机器——和 type: gen/mach 一致：-1 表示保持原机器值
@@ -2340,6 +2371,8 @@ public class RecipeSupporter {
             SlimefunItem item = e.getKey();
             // 排除 Slimefun 原版 GEO 机器（GEOMiner/OilPump）—— 它们的区块产出机制不适合堆叠
             if (isSlimefunGeoMachine(item)) continue;
+            // 排除黑名单与快捷机器
+            if (isStackableExcluded(item)) continue;
             if (item instanceof ImportRecipes ir && ir.isConflict()) {
                 continue;
             }

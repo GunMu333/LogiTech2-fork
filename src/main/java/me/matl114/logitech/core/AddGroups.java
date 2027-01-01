@@ -642,10 +642,12 @@ public class AddGroups {
                 public MenuFactory RECIPEMENU = null;
 
                 public void initCustomMenus() {
-                    MACHINEMENU = MenuUtils.createMachineListDisplay(
-                                    RecipeSupporter.MACHINE_RECIPELIST.keySet().stream()
-                                            .toList(),
-                                    null)
+                    // 堆叠机器支持列表: 与堆叠机器/堆叠生成器GUI的数据源保持一致, 只展示真正可堆叠的机器
+                    // (MACHINE_RECIPELIST 包含快捷机器/多方块核心等被 isStackableExcluded 排除的机器, 不能直接作为数据源)
+                    LinkedHashSet<SlimefunItem> stackable = new LinkedHashSet<>();
+                    stackable.addAll(RecipeSupporter.STACKMACHINE_LIST.keySet());
+                    stackable.addAll(RecipeSupporter.STACKMGENERATOR_LIST.keySet());
+                    MACHINEMENU = MenuUtils.createMachineListDisplay(new ArrayList<>(stackable), null)
                             .setBack(1);
                     RECIPEMENU = MenuUtils.createRecipeTypeDisplay(
                                     RecipeSupporter.RECIPE_TYPES.stream().toList(), null)

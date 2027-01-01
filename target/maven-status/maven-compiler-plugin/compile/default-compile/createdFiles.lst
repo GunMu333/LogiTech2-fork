@@ -196,6 +196,7 @@ me\matl114\logitech\core\Machines\SpecialMachines\VirtualExplorer$1.class
 me\matl114\logitech\utils\UtilClass\MultiBlockClass\MultiBlockHandler.class
 me\matl114\logitech\utils\UtilClass\MenuClass\GuideMenuHandler.class
 me\matl114\logitech\core\Machines\Electrics\EnergyTrash.class
+me\matl114\logitech\core\Registries\RecipeSupporter$15.class
 me\matl114\logitech\core\Registries\RecipeSupporter$3.class
 me\matl114\logitech\utils\UtilClass\RecipeClass\SimpleCraftingOperation.class
 me\matl114\logitech\core\Machines\ManualMachines\ManualCrafter.class
