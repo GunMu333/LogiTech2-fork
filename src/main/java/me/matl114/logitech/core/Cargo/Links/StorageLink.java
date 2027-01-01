@@ -4,6 +4,7 @@ import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import me.matl114.logitech.core.Depends.NetworksDrawerProxyAdapter;
 import me.matl114.logitech.core.Items.SpecialItems.QuantumLink;
 import me.matl114.logitech.utils.AddUtils;
 import me.matl114.logitech.utils.CraftUtils;
@@ -19,6 +20,7 @@ import org.bukkit.persistence.PersistentDataType;
 public class StorageLink {
     public static final String LOC_DISPLAY_PREFIX = AddUtils.resolveColor("&x&E&B&3&3&E&B纠缠链接目标: ");
     public static final String NAME_DISPLAY_PREFIX = AddUtils.resolveColor("&x&E&B&3&3&E&B历史访问记录: ");
+    public static final String SAMPLE_DISPLAY_PREFIX = AddUtils.resolveColor("&d绑定物品: ");
     public static final String BLANK_COLOR = AddUtils.resolveColor("&f");
     public static final String BLANK_STORAGE = AddUtils.resolveColor("&f空存储位");
     public static final NamespacedKey KEY_LOC = AddUtils.getNameKey("cache_loc");
@@ -49,12 +51,14 @@ public class StorageLink {
 
     public static void clearLink(ItemMeta meta) {
         meta.getPersistentDataContainer().remove(KEY_LOC);
+        meta.getPersistentDataContainer().remove(NetworksDrawerProxyAdapter.KEY_SAMPLE);
         if (meta.hasLore()) {
             List<String> lore = meta.getLore();
             for (int i = 0; i < lore.size(); ) {
                 if (lore.get(i).startsWith(LOC_DISPLAY_PREFIX)) {
                     lore.remove(i);
-                } else if (lore.get(i).startsWith(NAME_DISPLAY_PREFIX)) {
+                } else if (lore.get(i).startsWith(NAME_DISPLAY_PREFIX)
+                        || lore.get(i).startsWith(SAMPLE_DISPLAY_PREFIX)) {
                     lore.remove(i);
                 } else {
                     i++;
@@ -104,8 +108,7 @@ public class StorageLink {
 
     public static void updateLinkLocationDisplay(ItemMeta meta, Location loc) {
         List<String> lore = meta.hasLore() ? meta.getLore() : new ArrayList<>();
-        int len = lore.size();
-        lore.subList(Math.max(len - 2, 0), len).clear();
+        lore.removeIf(line -> line.startsWith(LOC_DISPLAY_PREFIX) || line.startsWith(NAME_DISPLAY_PREFIX));
         updateLore(lore, loc);
         meta.setLore(lore);
     }

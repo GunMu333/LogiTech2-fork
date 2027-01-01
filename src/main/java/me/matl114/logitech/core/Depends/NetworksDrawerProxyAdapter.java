@@ -3,6 +3,8 @@ package me.matl114.logitech.core.Depends;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun4.libraries.commons.lang.NotImplementedException;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import me.matl114.logitech.core.Cargo.Storages;
@@ -19,6 +21,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 public class NetworksDrawerProxyAdapter extends StorageType implements LocationProxy {
     public static final NamespacedKey KEY_LOC = AddUtils.getNameKey("cache_loc");
+    public static final NamespacedKey KEY_SAMPLE = AddUtils.getNameKey("cache_item");
     public static final String[] DRAWER_IDS = {
             "NTW_EXPANSION_CARGO_STORAGE_UNIT_1",
             "NTW_EXPANSION_CARGO_STORAGE_UNIT_2",
@@ -62,7 +65,7 @@ public class NetworksDrawerProxyAdapter extends StorageType implements LocationP
         }
     }
 
-    private boolean isDrawerLocation(Location loc) {
+    public boolean isDrawerLocation(Location loc) {
         if (cacheMap == null) return false;
         return cacheMap.containsKey(loc);
     }
@@ -98,8 +101,48 @@ public class NetworksDrawerProxyAdapter extends StorageType implements LocationP
     public ItemStack getStorageContent(ItemMeta meta) {
         Location loc = getLocation(meta);
         if (loc == null) return null;
-        return getItemStack(loc);
+        byte[] sample = meta.getPersistentDataContainer().get(KEY_SAMPLE, PersistentDataType.BYTE_ARRAY);
+        if (sample == null) return null;
+        try {
+            return ItemStack.deserializeBytes(sample);
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
     }
+
+    public ItemStack nextSample(Location loc, ItemStack selected) {
+        try {
+            Object storage = getStorageUnitData(loc);
+            if (storage == null) return null;
+            List<?> items = (List<?>) storage.getClass().getMethod("getStoredItems").invoke(storage);
+            List<DrawerSample> samples = new ArrayList<>();
+            for (Object entry : items) {
+                ItemStack sample = (ItemStack) entry.getClass().getMethod("getSample").invoke(entry);
+                int amount = ((Number) entry.getClass().getMethod("getAmount").invoke(entry)).intValue();
+                int id = ((Number) entry.getClass().getMethod("getId").invoke(entry)).intValue();
+                if (sample != null && !sample.getType().isAir() && amount > 0) {
+                    samples.add(new DrawerSample(sample, amount, id));
+                }
+            }
+            if (samples.isEmpty()) return null;
+            samples.sort(Comparator.comparingInt(DrawerSample::amount).reversed().thenComparingInt(DrawerSample::id));
+            int next = 0;
+            for (int i = 0; selected != null && i < samples.size(); i++) {
+                if (samples.get(i).item().isSimilar(selected)) {
+                    next = (i + 1) % samples.size();
+                    break;
+                }
+            }
+            ItemStack result = samples.get(next).item().clone();
+            result.setAmount(1);
+            return result;
+        } catch (ReflectiveOperationException ex) {
+            Debug.logger("Networks drawer sample lookup failed: " + ex.getMessage());
+            return null;
+        }
+    }
+
+    private record DrawerSample(ItemStack item, int amount, int id) {}
 
     @Override
     public void clearStorage(ItemMeta meta) {
@@ -110,21 +153,24 @@ public class NetworksDrawerProxyAdapter extends StorageType implements LocationP
     public long getStorageAmount(ItemMeta meta) {
         Location loc = getLocation(meta);
         if (loc == null) return 0;
-        return getAmount(loc);
+        ItemStack sample = getStorageContent(meta);
+        return sample == null ? 0 : getItemAmount(loc, sample);
     }
 
     @Override
     public long getStorageMaxSize(ItemMeta meta) {
         Location loc = getLocation(meta);
         if (loc == null) return 0;
-        return getMaxAmount(loc);
+        ItemStack sample = getStorageContent(meta);
+        return sample == null ? 0 : getItemMaxAmount(loc, sample);
     }
 
     @Override
     public void onStorageAmountWrite(ItemMeta meta, long amount) {
         Location loc = getLocation(meta);
         if (loc == null) return;
-        setAmount(loc, amount);
+        ItemStack sample = getStorageContent(meta);
+        if (sample != null) setItemAmount(loc, sample, amount);
     }
 
     @Override
@@ -292,72 +338,23 @@ public class NetworksDrawerProxyAdapter extends StorageType implements LocationP
     public void setItemAmount(Location loc, ItemStack item, long amount) {
         try {
             Object storageData = getStorageUnitData(loc);
-            if (storageData == null || item == null) {
-                setAmount(loc, amount);
+            if (storageData == null || item == null) return;
+            int target = (int) Math.clamp(amount, 0, Math.min(Integer.MAX_VALUE, getItemMaxAmount(loc, item)));
+
+            Class<?> storageType = storageData.getClass();
+            List<?> storedItems = (List<?>) storageType.getMethod("getStoredItems").invoke(storageData);
+            for (Object entry : storedItems) {
+                ItemStack sample = (ItemStack) entry.getClass().getMethod("getSample").invoke(entry);
+                if (sample == null || !sample.isSimilar(item)) continue;
+                int id = ((Number) entry.getClass().getMethod("getId").invoke(entry)).intValue();
+                storageType.getMethod("setItemAmount", int.class, int.class).invoke(storageData, id, target);
                 return;
             }
-
-            java.lang.reflect.Method getStoredItemsMethod = storageData.getClass().getDeclaredMethod("getStoredItems");
-            List<?> storedItems = (List<?>) getStoredItemsMethod.invoke(storageData);
-
-            if (storedItems == null || storedItems.isEmpty()) {
-                java.lang.reflect.Method addStoredItemMethod = storageData.getClass().getDeclaredMethod("addStoredItem", ItemStack.class, int.class, boolean.class);
-                ItemStack clone = item.clone();
-                clone.setAmount(1);
-                while (amount > 0) {
-                    int addBatch = (int) Math.min(amount, Integer.MAX_VALUE);
-                    addStoredItemMethod.invoke(storageData, clone, addBatch, true);
-                    amount -= addBatch;
-                }
-                return;
-            }
-
-            boolean found = false;
-            for (Object itemObj : storedItems) {
-                java.lang.reflect.Method getSampleMethod = itemObj.getClass().getDeclaredMethod("getSample");
-                ItemStack sample = (ItemStack) getSampleMethod.invoke(itemObj);
-
-                if (sample != null && sample.isSimilar(item)) {
-                    java.lang.reflect.Method getAmountMethod = itemObj.getClass().getDeclaredMethod("getAmount");
-                    int currentAmount = (Integer) getAmountMethod.invoke(itemObj);
-
-                    if (currentAmount == amount) {
-                        return;
-                    }
-
-                    if (amount > currentAmount) {
-                        long addAmount = amount - currentAmount;
-                        java.lang.reflect.Method addStoredItemMethod = storageData.getClass().getDeclaredMethod("addStoredItem", ItemStack.class, int.class, boolean.class);
-                        while (addAmount > 0) {
-                            int addBatch = (int) Math.min(addAmount, Integer.MAX_VALUE);
-                            addStoredItemMethod.invoke(storageData, sample, addBatch, true);
-                            addAmount -= addBatch;
-                        }
-                    } else {
-                        long removeAmount = currentAmount - amount;
-                        java.lang.reflect.Method getItemIdMethod = itemObj.getClass().getDeclaredMethod("getId");
-                        int itemId = (Integer) getItemIdMethod.invoke(itemObj);
-                        java.lang.reflect.Method removeAmountMethod = storageData.getClass().getDeclaredMethod("removeAmount", int.class, int.class);
-                        while (removeAmount > 0) {
-                            int removeBatch = (int) Math.min(removeAmount, Integer.MAX_VALUE);
-                            removeAmountMethod.invoke(storageData, itemId, removeBatch);
-                            removeAmount -= removeBatch;
-                        }
-                    }
-                    found = true;
-                    break;
-                }
-            }
-
-            if (!found) {
-                java.lang.reflect.Method addStoredItemMethod = storageData.getClass().getDeclaredMethod("addStoredItem", ItemStack.class, int.class, boolean.class);
-                ItemStack clone = item.clone();
-                clone.setAmount(1);
-                while (amount > 0) {
-                    int addBatch = (int) Math.min(amount, Integer.MAX_VALUE);
-                    addStoredItemMethod.invoke(storageData, clone, addBatch, true);
-                    amount -= addBatch;
-                }
+            if (target > 0 && canAcceptItem(loc, item)) {
+                ItemStack sample = item.clone();
+                sample.setAmount(1);
+                storageType.getMethod("addStoredItem", ItemStack.class, int.class, boolean.class)
+                        .invoke(storageData, sample, target, true);
             }
         } catch (Throwable e) {
             disableNetworkDrawer(e);
@@ -373,7 +370,7 @@ public class NetworksDrawerProxyAdapter extends StorageType implements LocationP
             java.lang.reflect.Method getSizeTypeMethod = storageData.getClass().getDeclaredMethod("getSizeType");
             Object sizeType = getSizeTypeMethod.invoke(storageData);
 
-            java.lang.reflect.Method getMaxAmountMethod = sizeType.getClass().getDeclaredMethod("getMaxAmount");
+            java.lang.reflect.Method getMaxAmountMethod = sizeType.getClass().getMethod("getEachMaxSize");
             Number maxAmount = (Number) getMaxAmountMethod.invoke(sizeType);
 
             return maxAmount.longValue();
@@ -408,7 +405,7 @@ public class NetworksDrawerProxyAdapter extends StorageType implements LocationP
             java.lang.reflect.Method getSizeTypeMethod = storageData.getClass().getDeclaredMethod("getSizeType");
             Object sizeType = getSizeTypeMethod.invoke(storageData);
 
-            java.lang.reflect.Method getMaxTypeCountMethod = sizeType.getClass().getDeclaredMethod("getMaxTypeCount");
+            java.lang.reflect.Method getMaxTypeCountMethod = sizeType.getClass().getMethod("getMaxItemCount");
             Number maxTypeCount = (Number) getMaxTypeCountMethod.invoke(sizeType);
 
             return storedItems.size() < maxTypeCount.intValue();
@@ -427,10 +424,10 @@ public class NetworksDrawerProxyAdapter extends StorageType implements LocationP
             java.lang.reflect.Method getSizeTypeMethod = storageData.getClass().getDeclaredMethod("getSizeType");
             Object sizeType = getSizeTypeMethod.invoke(storageData);
 
-            java.lang.reflect.Method getMaxAmountMethod = sizeType.getClass().getDeclaredMethod("getMaxAmount");
+            java.lang.reflect.Method getMaxAmountMethod = sizeType.getClass().getMethod("getEachMaxSize");
             Number maxAmount = (Number) getMaxAmountMethod.invoke(sizeType);
 
-            java.lang.reflect.Method getMaxTypeCountMethod = sizeType.getClass().getDeclaredMethod("getMaxTypeCount");
+            java.lang.reflect.Method getMaxTypeCountMethod = sizeType.getClass().getMethod("getMaxItemCount");
             Number maxTypeCount = (Number) getMaxTypeCountMethod.invoke(sizeType);
 
             return maxAmount.longValue() * maxTypeCount.longValue();

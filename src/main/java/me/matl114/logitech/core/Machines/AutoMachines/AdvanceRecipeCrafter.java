@@ -97,37 +97,32 @@ public class AdvanceRecipeCrafter extends AbstractAdvancedProcessor implements R
         PostSetupTasks.addPostRegisterTask(() -> getDisplayRecipes());
     }
 
-    public List<MachineRecipe> getMachineRecipes() {
-        if (this.machineRecipes == null || this.machineRecipes.isEmpty()) {
-            this.machineRecipes = new ArrayList<>();
-            if (this.craftType != null) {
-                if (publicTime == 0) {
-                    if (this.craftType.length <= 0) {
-                        return new ArrayList<>();
-                    } else {
+    private List<MachineRecipe> generatedRecipes;
 
-                        this.machineRecipes = new ArrayList<>();
-                        for (RecipeType rt : this.craftType) {
-                            if (rt != null) {
-                                List<MachineRecipe> rep = getOrInitRecipes(rt);
-                                this.machineRecipes.addAll(rep);
-                            }
-                        }
-                    }
-                    // reset ticks to ...
-                } else {
-                    // @TODO new MachineRecipe to reset ticks
-                    for (int i = 0; i < this.craftType.length; i++) {
-                        RecipeType rt = this.craftType[i];
-                        if (rt != null) {
-                            List<MachineRecipe> rep = getOrInitRecipes(rt);
-                            this.machineRecipes.addAll(rep);
-                        }
-                    }
-                }
-            }
+    @Override
+    public synchronized List<MachineRecipe> getMachineRecipes() {
+        List<MachineRecipe> current = this.machineRecipes;
+        if (this.craftType == null || (current != null && current != generatedRecipes && !current.isEmpty())) {
+            return super.getMachineRecipes();
         }
-        return this.machineRecipes;
+
+        List<List<MachineRecipe>> pools = new ArrayList<>(this.craftType.length);
+        int total = 0;
+        for (RecipeType type : this.craftType) {
+            if (type == null) continue;
+            List<MachineRecipe> pool = getOrInitRecipes(type);
+            pools.add(pool);
+            total += pool.size();
+        }
+        if (generatedRecipes == null || generatedRecipes.size() != total || current != generatedRecipes) {
+            List<MachineRecipe> rebuilt = new ArrayList<>(total);
+            for (List<MachineRecipe> pool : pools) {
+                rebuilt.addAll(pool);
+            }
+            generatedRecipes = rebuilt;
+            this.machineRecipes = rebuilt;
+        }
+        return generatedRecipes;
     }
 
     /**
@@ -250,7 +245,18 @@ public class AdvanceRecipeCrafter extends AbstractAdvancedProcessor implements R
 
     public DataMenuClickHandler createDataHolder() {
         return new DataMenuClickHandler() {
-            int[] intdata = new int[3];
+            private final int[] intdata = new int[3];
+            private final Object[] objects = new Object[3];
+
+            @Override
+            public Object getObject(int i) {
+                return objects[i];
+            }
+
+            @Override
+            public void setObject(int i, Object value) {
+                objects[i] = value;
+            }
 
             public int getInt(int i) {
                 return intdata[i];
@@ -313,12 +319,15 @@ public class AdvanceRecipeCrafter extends AbstractAdvancedProcessor implements R
         } else {
             String targetId = AddUtils.getItemId(target);
             String lastTargetId = (String) handler.getObject(1);
-            boolean needRecalculate = !targetId.equals(lastTargetId);
+            List<MachineRecipe> machineRecipes1 = getMachineRecipes();
+            int poolSize = machineRecipes1 == null ? 0 : machineRecipes1.size();
+            boolean needRecalculate = !targetId.equals(lastTargetId)
+                    || !java.util.Objects.equals(handler.getObject(2), poolSize);
 
             if (needRecalculate) {
                 handler.setObject(1, targetId);
+                handler.setObject(2, poolSize);
                 List<Integer> indexes = new ArrayList<>();
-                List<MachineRecipe> machineRecipes1 = getMachineRecipes();
                 for (int i = 0; i < machineRecipes1.size(); ++i) {
                     MachineRecipe machineRecipe = machineRecipes1.get(i);
                     if (CraftUtils.matchItemStack(target, machineRecipe.getOutput()[0], false)) {
@@ -331,7 +340,8 @@ public class AdvanceRecipeCrafter extends AbstractAdvancedProcessor implements R
             @SuppressWarnings("unchecked")
             List<Integer> indexes = (List<Integer>) handler.getObject(0);
             if (indexes != null && !indexes.isEmpty()) {
-                int currentIndex = handler.getInt(1);
+                int currentIndex = getNowRecordRecipe(menu.getLocation());
+                handler.setInt(1, currentIndex);
                 if (!indexes.contains(currentIndex)) {
                     int newIndex = indexes.get(0);
                     handler.setInt(1, newIndex);
@@ -438,9 +448,9 @@ public class AdvanceRecipeCrafter extends AbstractAdvancedProcessor implements R
         MultiCraftingOperation currentOperation = this.processor.getOperation(b);
         ItemGreedyConsumer[] fastCraft = null;
         if (currentOperation == null) {
+            parseRecipe(inv);
             MachineRecipe next = getRecordRecipe(data);
             if (next == null) {
-                parseRecipe(inv);
                 if (inv.hasViewer()) {
                     updateMenu(inv, b, Settings.RUN);
                     inv.replaceExistingItem(22, MenuUtils.PROCESSOR_NULL);

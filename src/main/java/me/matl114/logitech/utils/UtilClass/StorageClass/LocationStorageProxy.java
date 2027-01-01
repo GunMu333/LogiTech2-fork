@@ -1,6 +1,6 @@
 package me.matl114.logitech.utils.UtilClass.StorageClass;
 
-import me.matl114.logitech.utils.MathUtils;
+import me.matl114.logitech.core.Depends.NetworksDrawerProxyAdapter;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
@@ -27,7 +27,8 @@ public class LocationStorageProxy extends ItemStorageCache {
      * @return true 表示已切换,调用方需要重新执行匹配
      */
     public boolean rebindToType(ItemStack sample, boolean forInput) {
-        if (rebound || sample == null || !(storageType instanceof LocationProxy lp)) {
+        if (rebound || sample == null || storageType instanceof NetworksDrawerProxyAdapter
+                || !(storageType instanceof LocationProxy lp)) {
             return false;
         }
         if (item != null && sample.isSimilar(item)) {

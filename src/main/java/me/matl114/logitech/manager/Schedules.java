@@ -1,6 +1,7 @@
 package me.matl114.logitech.manager;
 
 import com.google.common.base.Preconditions;
+import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.Consumer;
 import lombok.Getter;
@@ -36,8 +37,23 @@ public class Schedules {
         int periodEffect = 20;
         effectThread.runTaskTimer(plugin, 200, periodEffect);
 
+        boolean waitForRsc = Bukkit.getPluginManager().isPluginEnabled("RykenSlimefunCustomizer");
         BukkitRunnable postRegisterTask = new BukkitRunnable() {
+            private int attempts;
+            private int readyChecks;
+
             public void run() {
+                attempts++;
+                if (waitForRsc) {
+                    boolean ready = SlimefunItem.getById("HAIMAN_UU_MACHINE") != null
+                            && SlimefunItem.getById("HAIMAN_DIRT_PRODUCER") != null
+                            && SlimefunItem.getById("SOIL_CHANGER") != null;
+                    readyChecks = ready ? readyChecks + 1 : 0;
+                    if (readyChecks < 5 && attempts < 60) {
+                        return;
+                    }
+                }
+                cancel();
                 // 全部物品注册完毕后: 多方块机器相关补注册(仅此阶段执行, 避免与
                 // Slimefun loadItems->load() 的注册重复), 随后重建多方块配方地图
                 RecipeSupporter.registerMissingRecipes(true);
@@ -47,8 +63,7 @@ public class Schedules {
                 PostSetupTasks.schedulePostRegister();
             }
         };
-        int delayPostRegister = 1;
-        postRegisterTask.runTaskLater(plugin, delayPostRegister);
+        postRegisterTask.runTaskTimer(plugin, waitForRsc ? 20 : 1, 20);
     }
 
     public static void onDisableSchedules(Plugin plugin) {

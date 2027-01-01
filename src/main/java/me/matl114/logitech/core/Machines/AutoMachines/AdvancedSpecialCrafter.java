@@ -48,7 +48,7 @@ public abstract class AdvancedSpecialCrafter extends AbstractProcessor implement
     protected final int RECIPEITEM_SLOT = 13;
     protected final int MACHINEITEM_SLOT = 22;
     protected int PARSE_SLOT = 4;
-    protected RecipeType[] craftType;
+    protected volatile RecipeType[] craftType;
     protected final HashSet<RecipeType> BW_LIST;
     protected final ItemStack PARSE_ITEM = new CustomItemStack(
             Material.ORANGE_STAINED_GLASS_PANE,
@@ -107,7 +107,18 @@ public abstract class AdvancedSpecialCrafter extends AbstractProcessor implement
 
     public DataMenuClickHandler createDataHolder() {
         return new DataMenuClickHandler() {
-            int[] intdata = new int[3];
+            private final int[] intdata = new int[3];
+            private final Object[] objects = new Object[4];
+
+            @Override
+            public Object getObject(int i) {
+                return objects[i];
+            }
+
+            @Override
+            public void setObject(int i, Object value) {
+                objects[i] = value;
+            }
 
             public int getInt(int i) {
                 return intdata[i];
@@ -163,11 +174,10 @@ public abstract class AdvancedSpecialCrafter extends AbstractProcessor implement
     public RecipeType[] getCraftTypes() {
         if (craftType == null) {
             HashMap<SlimefunItem, RecipeType> types = getRecipeTypeMap();
-            if (types == null || types.size() <= 0) {
-                craftType = new RecipeType[0];
-                return craftType;
+            if (types == null || types.isEmpty()) {
+                return new RecipeType[0];
             }
-            craftType = new RecipeType[types.size()];
+            RecipeType[] resolved = new RecipeType[types.size()];
             int cnt = 0;
             Debug.debug(BW_LIST);
             for (RecipeType e : types.values()) {
@@ -176,9 +186,10 @@ public abstract class AdvancedSpecialCrafter extends AbstractProcessor implement
                     Debug.debug(e.getKey());
                     continue;
                 }
-                craftType[cnt] = e;
+                resolved[cnt] = e;
                 cnt++;
             }
+            craftType = java.util.Arrays.copyOf(resolved, cnt);
         }
         return craftType;
     }
@@ -258,7 +269,7 @@ public abstract class AdvancedSpecialCrafter extends AbstractProcessor implement
             }
             List<MachineRecipe> recipes = RecipeSupporter.PROVIDED_UNSHAPED_RECIPES.get(types[index]);
             int index2 = getNowRecordRecipe(data);
-            if (index2 >= 0 && recipes.size() > index2) {
+            if (recipes != null && index2 >= 0 && recipes.size() > index2) {
                 return recipes.get(index2);
             } else {
                 setNowRecordRecipe(data, -1);
@@ -306,12 +317,17 @@ public abstract class AdvancedSpecialCrafter extends AbstractProcessor implement
         } else {
             String targetId = AddUtils.getItemId(target);
             String lastTargetId = (String) handler.getObject(1);
-            boolean needRecalculate = !targetId.equals(lastTargetId);
+            List<MachineRecipe> machineRecipes1 = RecipeSupporter.getStackedRecipes(type);
+            int poolSize = machineRecipes1 == null ? 0 : machineRecipes1.size();
+            boolean needRecalculate = !targetId.equals(lastTargetId)
+                    || !java.util.Objects.equals(handler.getObject(2), poolSize)
+                    || handler.getObject(3) != type;
 
             if (needRecalculate) {
                 handler.setObject(1, targetId);
+                handler.setObject(2, poolSize);
+                handler.setObject(3, type);
                 List<Integer> indexes = new ArrayList<>();
-                List<MachineRecipe> machineRecipes1 = RecipeSupporter.PROVIDED_UNSHAPED_RECIPES.get(type);
                 if (machineRecipes1 != null) {
                     for (int i = 0; i < machineRecipes1.size(); ++i) {
                         MachineRecipe machineRecipe = machineRecipes1.get(i);
@@ -326,7 +342,8 @@ public abstract class AdvancedSpecialCrafter extends AbstractProcessor implement
             @SuppressWarnings("unchecked")
             List<Integer> indexes = (List<Integer>) handler.getObject(0);
             if (indexes != null && !indexes.isEmpty()) {
-                int currentIndex = handler.getInt(1);
+                int currentIndex = getNowRecordRecipe(menu.getLocation());
+                handler.setInt(1, currentIndex);
                 if (!indexes.contains(currentIndex)) {
                     int newIndex = indexes.get(0);
                     handler.setInt(1, newIndex);
@@ -438,6 +455,7 @@ public abstract class AdvancedSpecialCrafter extends AbstractProcessor implement
                 MultiCraftType.setRecipeTypeIndex(data, -1);
                 updateMenu(inv, b, Settings.RUN);
             }
+            parseRecipe(inv);
             MachineRecipe next = getRecordRecipe(data);
             if (next == null) {
                 if (inv.hasViewer()) {

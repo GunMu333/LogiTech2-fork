@@ -2,6 +2,8 @@ package me.matl114.logitech.manager;
 
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import me.matl114.logitech.core.Machines.AutoMachines.StackMachine;
+import me.matl114.logitech.core.Machines.AutoMachines.StackMGenerator;
 import me.matl114.logitech.core.Registries.RecipeSupporter;
 import me.matl114.logitech.utils.Debug;
 
@@ -21,6 +23,9 @@ public class PostSetupTasks {
         // 先重扫一遍外部插件可能后注册的机器（如 RSC）
         // 必须在 initCustomMenus() 之前，否则 MACHINE_RECIPELIST 的快照会漏掉它们
         RecipeSupporter.rescanMachineRecipes();
+        StackMachine.refreshMachineList();
+        StackMGenerator.refreshMachineList();
+        Debug.logger("[LOGITECH] 配方供应器初始化完成");
         for (Runnable t : registerTasks) {
             t.run();
         }

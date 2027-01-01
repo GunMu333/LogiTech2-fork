@@ -4,7 +4,9 @@ import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItemStack;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
+import me.matl114.logitech.MyAddon;
 import me.matl114.logitech.core.Interface.LogiTechChargable;
+import me.matl114.logitech.manager.WorldUseGuard;
 import me.matl114.logitech.utils.AddUtils;
 import me.matl114.logitech.utils.Debug;
 import me.matl114.logitech.utils.UtilClass.TestItemStack;
@@ -80,6 +82,19 @@ public class LogitechMain extends AbstractMainCommand {
                     return true;
                 }
             }.setTabCompletor("test", List::of).register(this);
+    private SubCommand worldReloadCommand =
+            new SubCommand("worldreload", new SimpleCommandArgs(), "/logitech worldreload 重载世界黑名单") {
+                @Override
+                public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+                    if (!sender.hasPermission("logitech.command.op")) {
+                        AddUtils.sendMessage(sender, "&c你没有权限使用该指令");
+                        return true;
+                    }
+                    boolean loaded = WorldUseGuard.reload(MyAddon.getInstance());
+                    AddUtils.sendMessage(sender, loaded ? "&a世界黑名单已重载" : "&e读取失败，已恢复默认规则");
+                    return true;
+                }
+            }.register(this);
     private SubCommand chargeCommand =
             new SubCommand("charge", new SimpleCommandArgs("name", "amount"), "/logitech charge 给物品充电") {
                 public boolean onCommand(CommandSender var1, Command var2, String var3, String[] var4) {

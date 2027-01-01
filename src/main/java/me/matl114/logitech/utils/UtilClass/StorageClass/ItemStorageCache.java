@@ -166,7 +166,8 @@ public class ItemStorageCache extends ItemSlotPusher { // extends ItemPusher
      @Nullable   BlockMenu inv, ItemStack source, ItemMeta sourceMeta, int saveSlot, @Nonnull StorageType type) {
         if (type instanceof LocationProxy lp) {
             Location loc = lp.getLocation(sourceMeta);
-            ItemStack stored = lp.getItemStack(loc);
+            ItemStack stored = type instanceof me.matl114.logitech.core.Depends.NetworksDrawerProxyAdapter
+                    ? type.getStorageContent(sourceMeta) : lp.getItemStack(loc);
             if (stored == null) {
                 return null;
             }

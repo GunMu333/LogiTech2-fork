@@ -8,12 +8,16 @@ import io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun4.core.handlers.ItemUseHandler;
 import io.github.thebusybiscuit.slimefun4.libraries.dough.protection.Interaction;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import me.matl114.logitech.Language;
 import me.matl114.logitech.core.Cargo.Links.StorageLink;
+import me.matl114.logitech.core.Depends.NetworksDrawerProxyAdapter;
 import me.matl114.logitech.core.Items.Abstracts.DataRecordedItem;
 import me.matl114.logitech.utils.AddUtils;
+import me.matl114.logitech.utils.CraftUtils;
 import me.matl114.logitech.utils.DataCache;
+import me.matl114.logitech.utils.UtilClass.StorageClass.StorageType;
 import me.matl114.logitech.utils.Utils;
 import me.matl114.logitech.utils.WorldUtils;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
@@ -21,6 +25,7 @@ import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 
 public class QuantumLink extends DataRecordedItem {
     public QuantumLink(ItemGroup itemGroup, SlimefunItemStack item, RecipeType recipeType, ItemStack[] recipe) {
@@ -80,7 +85,35 @@ public class QuantumLink extends DataRecordedItem {
                 ItemMeta im = it.getItemMeta();
                 if (StorageLink.canLink(im)) {
                     if (WorldUtils.hasPermission(event.getPlayer(), b.get(), Interaction.INTERACT_BLOCK)) {
-                        StorageLink.setLink(im, b.get().getLocation());
+                        Location location = b.get().getLocation();
+                        var types = StorageType.getStorageTypes();
+                        NetworksDrawerProxyAdapter drawer = null;
+                        while (types.hasNext()) {
+                            if (types.next() instanceof NetworksDrawerProxyAdapter adapter
+                                    && adapter.isDrawerLocation(location)) {
+                                drawer = adapter;
+                                break;
+                            }
+                        }
+                        if (drawer == null) {
+                            StorageLink.setLink(im, location);
+                        } else {
+                            ItemStack selected = location.equals(StorageLink.getLink(im))
+                                    ? drawer.getStorageContent(im) : null;
+                            ItemStack sample = drawer.nextSample(location, selected);
+                            if (sample == null) {
+                                AddUtils.sendMessage(event.getPlayer(), "&c抽屉没有可绑定的物品");
+                                return;
+                            }
+                            StorageLink.setLink(im, location);
+                            im.getPersistentDataContainer().set(
+                                    NetworksDrawerProxyAdapter.KEY_SAMPLE, PersistentDataType.BYTE_ARRAY,
+                                    sample.serializeAsBytes());
+                            List<String> lore = im.getLore();
+                            lore.add(StorageLink.SAMPLE_DISPLAY_PREFIX + CraftUtils.getItemName(sample));
+                            im.setLore(lore);
+                            event.cancel();
+                        }
                         it.setItemMeta(im);
                         AddUtils.sendMessage(event.getPlayer(), "&a成功建立纠缠链接,存储历史记录已刷新!");
                     } else {

@@ -9,11 +9,14 @@
 
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.proc>full</maven.compiler.proc>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.test.skip>true</maven.test.skip>
         <!-- 本地构建默认dev, CI构建时通过 -Dbuild.sha=<commit短哈希> 注入, 用于自动更新比对 -->
         <build.sha>dev</build.sha>
+        <logitech.buildDirectory>${project.basedir}/target</logitech.buildDirectory>
+        <project.build.outputTimestamp>2027-01-01T00:00:00Z</project.build.outputTimestamp>
     </properties>
 
     <repositories>
@@ -54,6 +57,7 @@
     </repositories>
 
     <build>
+        <directory>${logitech.buildDirectory}</directory>
         <finalName>LogiTech2</finalName>
         <defaultGoal>clean package</defaultGoal>
         <sourceDirectory>${basedir}/src/main/java</sourceDirectory>
@@ -80,6 +84,7 @@
                 <version>3.5.1</version>
                 <configuration>
                     <minimizeJar>true</minimizeJar>
+                    <createDependencyReducedPom>false</createDependencyReducedPom>
                     <relocations>
                         <relocation>
                             <pattern>org.bstats</pattern>
@@ -200,7 +205,7 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>1.18.34</version>
+            <version>1.18.42</version>
             <scope>provided</scope>
         </dependency>
         <!-- Support Stacker -->

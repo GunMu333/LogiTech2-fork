@@ -870,6 +870,14 @@ public class RecipeSupporter {
     // 机器配方列表
     public static final HashMap<SlimefunItem, List<MachineRecipe>> MACHINE_RECIPELIST = new LinkedHashMap<>();
 
+    public static List<MachineRecipe> getSourceMachineRecipes(String id) {
+        SlimefunItem source = SlimefunItem.getById(id);
+        if (source == null) return List.of();
+        List<MachineRecipe> recipes = MACHINE_RECIPELIST.get(source);
+        if (recipes != null && !recipes.isEmpty()) return recipes;
+        return source instanceof AContainer machine ? machine.getMachineRecipes() : List.of();
+    }
+
     // MGENERATOR强制列表
     public static final HashSet<SlimefunItem> MGENERATOR_FORCELIST = new LinkedHashSet<>();
 
@@ -878,7 +886,9 @@ public class RecipeSupporter {
 
     public static List<MachineRecipe> getStackedRecipes(RecipeType type) {
         // 原版工作台配方的列表在启动时已加载,同样需要支持
-        if (type == BukkitUtils.VANILLA_CRAFTTABLE || SUPPORTED_UNSHAPED_RECIPETYPE.contains(type)) {
+        if (type == BukkitUtils.VANILLA_CRAFTTABLE
+                || type instanceof CustomRecipeType
+                || SUPPORTED_UNSHAPED_RECIPETYPE.contains(type)) {
             List<MachineRecipe> recipes = PROVIDED_UNSHAPED_RECIPES.get(type);
             if (recipes == null || recipes.isEmpty()) {
                 initUnshapedRecipes(type);
@@ -2459,7 +2469,9 @@ public class RecipeSupporter {
             loadMachineModification(ConfigLoader.MACHINES, "recipe_modify", true);
         } catch (Throwable e) {
         }
-        // 4. 重新应用 loadStackMachineConfig（energy 配置）
+        updateStackLists();
+
+        // 最后应用配置，保留管理员指定的类型与能耗。
         try {
             List<String> enableAddons = ConfigLoader.INNER_MACHINES.getStringList("enable");
             if (!enableAddons.isEmpty()) {
@@ -2471,8 +2483,6 @@ public class RecipeSupporter {
         }
         loadStackMachineConfig(ConfigLoader.MACHINES, "stack_type", true, true);
 
-        // 5. 更新堆叠列表
-        updateStackLists();
         Debug.debug("[RSC FIX] 重扫完成，新增 " + added + " 个机器");
     }
 

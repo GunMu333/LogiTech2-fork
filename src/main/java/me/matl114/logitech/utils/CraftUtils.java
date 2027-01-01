@@ -1406,7 +1406,7 @@ public class CraftUtils {
     }
 
     public static long calMaxCraftAfterAccelerate(long maxCraftTime, int tick) {
-        return tick == 0 ? maxCraftTime : ((maxCraftTime <= tick) ? 1 : (maxCraftTime / (tick + 1)));
+        return MathUtils.calMaxCraftAfterAccelerate(maxCraftTime, tick);
     }
     /**
      *it will continue search and at the same time CACULATE the max craftTime for EVERY recipe .

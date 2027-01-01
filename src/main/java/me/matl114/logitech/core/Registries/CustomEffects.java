@@ -101,7 +101,7 @@ public class CustomEffects {
 
         @Override
         public void tickEffect(Player p, int level) {
-            AddUtils.damageGeneric(p, 0.5 * level * level);
+            me.matl114.logitech.manager.LaserClaimGuard.damage(p, 0.5 * level * level);
         }
 
         public void onDeathEvent(PlayerDeathEvent e, int level) {

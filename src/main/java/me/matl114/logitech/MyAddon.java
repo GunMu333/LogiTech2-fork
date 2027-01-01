@@ -29,6 +29,7 @@ import me.matl114.logitech.utils.UtilClass.CommandClass.LogitechMain;
 import me.matl114.logitech.utils.UtilClass.MultiBlockClass.MultiBlockService;
 import me.matl114.matlib.core.AddonInitialization;
 import me.matl114.matlib.utils.command.commandGroup.AbstractMainCommand;
+import me.matl114.logitech.manager.WorldUseGuard;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -84,6 +85,7 @@ public class MyAddon extends JavaPlugin implements SlimefunAddon {
                 .displayName("逻辑工艺2")
                 .onEnable()
                 .cast();
+        WorldUseGuard.reload(this);
         manager = getServer().getPluginManager();
         checkVersion();
         // 从 config.yml 中读取插件配置(默认开启自动更新)

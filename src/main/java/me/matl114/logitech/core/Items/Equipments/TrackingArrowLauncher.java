@@ -11,6 +11,7 @@ import me.matl114.logitech.manager.Schedules;
 import me.matl114.logitech.utils.AddUtils;
 import me.matl114.logitech.utils.BukkitUtils;
 import me.matl114.logitech.utils.WorldUtils;
+import me.matl114.logitech.manager.WorldUseGuard;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.enchantments.Enchantment;
@@ -65,6 +66,10 @@ public class TrackingArrowLauncher extends ChargableProps {
     @Override
     public void onClickAction(PlayerRightClickEvent event) {
         Player p = event.getPlayer();
+        if (WorldUseGuard.isBlocked(p)) {
+            event.cancel();
+            return;
+        }
         if (p != null) {
             ItemStack item = event.getItem();
             float charge = this.getItemCharge(item);

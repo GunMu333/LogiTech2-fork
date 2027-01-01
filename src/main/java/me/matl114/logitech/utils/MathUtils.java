@@ -23,6 +23,10 @@ public class MathUtils {
         mask[32] = -1;
     }
 
+    static long calMaxCraftAfterAccelerate(long maxCraftTime, int tick) {
+        return tick <= 0 ? maxCraftTime : (maxCraftTime <= tick ? 1 : maxCraftTime / (tick + 1L));
+    }
+
     public static int getBitPos(int k) {
         return POW[k];
     }

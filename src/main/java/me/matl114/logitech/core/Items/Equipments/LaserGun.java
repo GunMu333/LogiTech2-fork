@@ -12,6 +12,7 @@ import java.util.function.Predicate;
 import me.matl114.logitech.core.Items.Abstracts.ChargableProps;
 import me.matl114.logitech.core.Registries.CustomEffects;
 import me.matl114.logitech.manager.Schedules;
+import me.matl114.logitech.manager.WorldUseGuard;
 import me.matl114.logitech.utils.AddUtils;
 import me.matl114.logitech.utils.UtilClass.EffectClass.PlayerEffects;
 import me.matl114.logitech.utils.WorldUtils;
@@ -109,6 +110,9 @@ public class LaserGun extends ChargableProps {
     }
 
     public void onLaser(Player p, ItemStack stack, boolean onHead, boolean withWarning) {
+        if (WorldUseGuard.isBlocked(p)) {
+            return;
+        }
         if (PLAYERCOOLDOWN.contains(p)) {
             if (withWarning) {
                 AddUtils.sendMessage(p, "&c物品冷却中");
@@ -179,7 +183,7 @@ public class LaserGun extends ChargableProps {
                                             float damage = 4 * (level + 1);
                                             damage = 0.5f * damage * damage;
                                             // remove permission check, shit
-                                            if (true || WorldUtils.testAttackPermission(p, player, damage)) {
+                                            if (WorldUtils.testAttackPermission(p, player, damage)) {
                                                 PlayerEffects.grantEffect(
                                                         CustomEffects.LASER, player, 4 * (level + 1), 1);
                                             }

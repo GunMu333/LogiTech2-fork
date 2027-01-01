@@ -48,9 +48,6 @@ public class StackMachine extends AbstractAdvancedProcessor implements MultiCraf
         return OUTPUT_SLOT;
     }
 
-    protected static final List<SlimefunItem> BW_LIST = new ArrayList<>();
-    protected static int[] BW_LIST_ENERGYCOMSUME;
-    protected static int BWSIZE;
     protected final int MACHINE_SLOT = 13;
     protected final int MINFO_SLOT = 40;
     protected final int INFO_SLOT = 4;
@@ -135,50 +132,30 @@ public class StackMachine extends AbstractAdvancedProcessor implements MultiCraf
         stack.setItemMeta(AddUtils.capacitorInfoAdd(stack, energybuffer).getItemMeta());
     }
 
-    public static boolean hasInit = false;
+    private record StackRegistrySnapshot(List<SlimefunItem> items, int[] energy) {}
 
-    public static List<SlimefunItem> getMachineList() {
-        synchronized (BW_LIST) {
-            int currentSize = RecipeSupporter.STACKMACHINE_LIST.size();
-            if (currentSize != BWSIZE) {
-                BW_LIST.clear();
-                BWSIZE = currentSize;
-                BW_LIST_ENERGYCOMSUME = new int[BWSIZE];
-                int i = 0;
-                for (Map.Entry<SlimefunItem, Integer> e : RecipeSupporter.STACKMACHINE_LIST.entrySet()) {
-                    BW_LIST.add(e.getKey());
-                    BW_LIST_ENERGYCOMSUME[i] = e.getValue();
-                    ++i;
-                }
-                Debug.logger("StackMachine初始化完成, 找到 " + currentSize + " 个堆叠机器:");
-                if (currentSize > 0) {
-                    StringBuilder sb = new StringBuilder();
-                    for (int j = 0; j < BW_LIST.size(); j++) {
-                        if (j > 0) sb.append(", ");
-                        sb.append(BW_LIST.get(j).getId());
-                    }
-                    Debug.logger("StackMachine列表: " + sb);
-                } else {
-                    Debug.logger("警告: STACKMACHINE_LIST 为空! 请检查 LogiTechStackSupport 是否正确初始化");
-                }
-            }
-            hasInit = true;
+    private static volatile StackRegistrySnapshot stackRegistry = new StackRegistrySnapshot(List.of(), new int[0]);
+
+    public static void refreshMachineList() {
+        var source = RecipeSupporter.STACKMACHINE_LIST;
+        List<SlimefunItem> items = List.copyOf(source.keySet());
+        int[] energy = new int[items.size()];
+        for (int i = 0; i < items.size(); i++) {
+            energy[i] = source.get(items.get(i));
         }
-        return BW_LIST;
+        stackRegistry = new StackRegistrySnapshot(items, energy);
     }
 
-    public static final int getListSize() {
-        if (BW_LIST == null || BWSIZE == 0) {
-            BWSIZE = getMachineList().size();
-        }
-        return BWSIZE;
+    public static List<SlimefunItem> getMachineList() {
+        return stackRegistry.items();
+    }
+
+    public static int getListSize() {
+        return stackRegistry.items().size();
     }
 
     public static int getEnergy(int index) {
-        if (BW_LIST_ENERGYCOMSUME == null || BW_LIST_ENERGYCOMSUME.length == 0) {
-            getMachineList();
-        }
-        return BW_LIST_ENERGYCOMSUME[index];
+        return stackRegistry.energy()[index];
     }
 
     public ItemStack getProgressBar() {
@@ -302,13 +279,6 @@ public class StackMachine extends AbstractAdvancedProcessor implements MultiCraf
         } else {
             DataMenuClickHandler dh = createDataHolder();
             inv.addMenuClickHandler(DATA_SLOT, dh);
-            Schedules.launchSchedules(
-                    () -> {
-                        updateMenu(inv, b, Settings.INIT);
-                    },
-                    20,
-                    true,
-                    0);
             return dh;
         }
     }
@@ -326,6 +296,9 @@ public class StackMachine extends AbstractAdvancedProcessor implements MultiCraf
     }
 
     public void updateMenu(BlockMenu inv, Block block, Settings mod) {
+        if (getMachineList().isEmpty()) {
+            return;
+        }
         SlimefunBlockData data = DataCache.safeGetBlockCacheWithLoad(inv.getLocation());
         if (data == null) {
             Debug.logger("SF DATA LOST AT %s! PLEASE REPORT THIS LOG TO THE AUTHOR"
@@ -423,15 +396,33 @@ public class StackMachine extends AbstractAdvancedProcessor implements MultiCraf
     }
 
     public void tick(Block b, @Nullable BlockMenu inv, SlimefunBlockData data, int tickCount) {
-        // 首先 加载
-        if (inv.hasViewer()) {
+        if (inv == null || data == null || data.isPendingRemove()) {
+            return;
+        }
+        if (!data.isDataLoaded()) {
+            DataCache.requestLoad(data);
+            return;
+        }
+        if (getMachineList().isEmpty()) {
+            return;
+        }
+        boolean hasViewer = inv.hasViewer();
+        if (hasViewer) {
             updateMenu(inv, b, Settings.RUN);
         } else {
-            //            CompletableFuture.runAsync(()->{
-            //                if(!inv.hasViewer()){
-            //                    MenuUtils.syncSlot(inv,MACHINE_SLOT);
-            //                }
-            //            });
+            ItemPusher machine = MACHINE_PROVIDER.getPusher(Settings.INPUT, inv, MACHINE_SLOT);
+            SlimefunItem item = machine == null ? null : SlimefunItem.getByItem(machine.getItem());
+            StackRegistrySnapshot registry = stackRegistry;
+            List<SlimefunItem> machines = registry.items();
+            int selected = MultiCraftType.getRecipeTypeIndex(data);
+            int expected = item == null ? -1 : machines.indexOf(item);
+            int count = expected < 0 ? 0 : machine.getAmount();
+            int charge = expected < 0 ? 0 : registry.energy()[expected];
+            DataMenuClickHandler state = getDataHolder(b, inv);
+            if (selected != expected || state.getInt(0) != count
+                    || state.getInt(1) != (charge == -1 ? energyConsumption : charge)) {
+                updateMenu(inv, b, Settings.RUN);
+            }
         }
         int index = MultiCraftType.getRecipeTypeIndex(data);
         if (index >= 0 && index < getListSize()) { // 有效机器

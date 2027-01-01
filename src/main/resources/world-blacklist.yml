@@ -1,0 +1,7 @@
+world-blacklist:
+  enabled: true
+  worlds:
+    - syw
+  # Matches anywhere in the world name, ignoring case.
+  prefix-contains:
+    - fuben

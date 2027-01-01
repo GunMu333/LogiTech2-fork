@@ -50,7 +50,7 @@ public abstract class SpecialCrafter extends AbstractAdvancedProcessor implement
     protected final int RECIPEITEM_SLOT = 13;
     protected final int MACHINEITEM_SLOT = 22;
     protected int PARSE_SLOT = 4;
-    protected RecipeType[] craftType;
+    protected volatile RecipeType[] craftType;
     protected final HashSet<RecipeType> BW_LIST;
     protected final ItemStack PARSE_ITEM = new CustomItemStack(
             Material.ORANGE_STAINED_GLASS_PANE,
@@ -119,11 +119,10 @@ public abstract class SpecialCrafter extends AbstractAdvancedProcessor implement
     public RecipeType[] getCraftTypes() {
         if (craftType == null) {
             HashMap<SlimefunItem, RecipeType> types = getRecipeTypeMap();
-            if (types == null || types.size() <= 0) {
-                craftType = new RecipeType[0];
-                return craftType;
+            if (types == null || types.isEmpty()) {
+                return new RecipeType[0];
             }
-            craftType = new RecipeType[types.size()];
+            RecipeType[] resolved = new RecipeType[types.size()];
             int cnt = 0;
             Debug.debug(BW_LIST);
             for (RecipeType e : types.values()) {
@@ -132,9 +131,10 @@ public abstract class SpecialCrafter extends AbstractAdvancedProcessor implement
                     Debug.debug(e.getKey());
                     continue;
                 }
-                craftType[cnt] = e;
+                resolved[cnt] = e;
                 cnt++;
             }
+            craftType = java.util.Arrays.copyOf(resolved, cnt);
         }
         return craftType;
     }
@@ -226,7 +226,7 @@ public abstract class SpecialCrafter extends AbstractAdvancedProcessor implement
 
     public boolean parseRecipe(BlockMenu menu) {
         ItemPusher machine = MACHINE_PROVIDER.getPusher(Settings.OUTPUT, menu, MACHINEITEM_SLOT);
-        SlimefunItem machineType = SlimefunItem.getByItem(machine.getItem());
+        SlimefunItem machineType = machine == null ? null : SlimefunItem.getByItem(machine.getItem());
         HashMap<SlimefunItem, RecipeType> providedRecipesMap = getRecipeTypeMap();
         DataMenuClickHandler handler = getDataHolder(null, menu);
         if (providedRecipesMap == null) {
@@ -245,6 +245,8 @@ public abstract class SpecialCrafter extends AbstractAdvancedProcessor implement
         // TODO 继续进行这块的优化检查，虽然我也不知道优化啥
         RecipeType type = providedRecipesMap.get(machineType);
         RecipeType[] ctype = getCraftTypes();
+        handler.setInt(0, -1);
+        handler.setInt(2, 0);
         for (int i = 0; i < ctype.length; ++i) {
             if (type == ctype[i]) {
                 // 0位设置type
@@ -254,7 +256,7 @@ public abstract class SpecialCrafter extends AbstractAdvancedProcessor implement
             }
         }
         ItemStack target = menu.getItemInSlot(RECIPEITEM_SLOT);
-        if (target == null || target.getType() == Material.AIR) {
+        if (handler.getInt(0) < 0 || target == null || target.getType().isAir()) {
             handler.setInt(1, -1);
             handler.setObject(0, null);
             handler.setObject(1, null);
@@ -265,14 +267,16 @@ public abstract class SpecialCrafter extends AbstractAdvancedProcessor implement
             String lastTargetId = (String) handler.getObject(0);
             Integer lastTypeIndex = (Integer) handler.getObject(2);
             // 目标物品或机器类型(配方类型)变化时都需要重新搜索配方
-            boolean needRecalculate =
-                    !targetId.equals(lastTargetId) || lastTypeIndex == null || lastTypeIndex != typeIndex;
+            List<MachineRecipe> machineRecipes1 = RecipeSupporter.getStackedRecipes(type);
+            int poolSize = machineRecipes1 == null ? 0 : machineRecipes1.size();
+            boolean needRecalculate = !targetId.equals(lastTargetId) || lastTypeIndex == null
+                    || lastTypeIndex != typeIndex || !java.util.Objects.equals(handler.getObject(3), poolSize);
 
             if (needRecalculate) {
                 handler.setObject(0, targetId);
                 handler.setObject(2, typeIndex);
                 List<Integer> indexes = new ArrayList<>();
-                List<MachineRecipe> machineRecipes1 = RecipeSupporter.getStackedRecipes(type);
+                handler.setObject(3, poolSize);
                 if (machineRecipes1 != null) {
                     for (int i = 0; i < machineRecipes1.size(); ++i) {
                         MachineRecipe machineRecipe = machineRecipes1.get(i);
@@ -303,7 +307,7 @@ public abstract class SpecialCrafter extends AbstractAdvancedProcessor implement
             // 是通过BlockMenuPreset.newInstance的runSync延迟执行的,ticker可能先于解析运行,
             // 若默认0会导致getRecipe()错误返回"第一个类型的第0条配方"并按错误配方合成
             int[] intdata = {-1, -1, 0};
-            Object[] objectdata = new Object[3];
+            Object[] objectdata = new Object[4];
 
             public int getInt(int i) {
                 return intdata[i];
@@ -392,20 +396,8 @@ public abstract class SpecialCrafter extends AbstractAdvancedProcessor implement
         MultiCraftingOperation currentOperation = this.processor.getOperation(b);
         ItemGreedyConsumer[] fastCraft = null;
         if (currentOperation == null) {
+            parseRecipe(inv);
             MachineRecipe next = getRecipe(inv);
-            if (next == null) {
-                // 自愈解析: 重启后配方状态(内存handler)丢失,正常由newMenuInstance延迟重建;
-                // 若该延迟解析被异常中断会被上层吞掉导致永久失效,此处未解析时每tick重试
-                DataMenuClickHandler dh = getDataHolder(null, inv);
-                if (dh.getInt(0) < 0) {
-                    try {
-                        parseRecipe(inv);
-                    } catch (Throwable t) {
-                        Debug.debug("SpecialCrafter parseRecipe retry failed: " + t);
-                    }
-                    next = getRecipe(inv);
-                }
-            }
             if (next == null) {
                 if (inv.hasViewer()) {
                     inv.replaceExistingItem(21, MenuUtils.PROCESSOR_NULL);

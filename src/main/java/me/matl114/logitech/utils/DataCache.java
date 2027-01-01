@@ -338,6 +338,9 @@ public class DataCache {
     }
 
     public static int getCustomData(SlimefunBlockData data, String key, int defaultValue) {
+        if (data == null) {
+            return defaultValue;
+        }
         try {
             String csd = data.getData(key);
             if (csd != null) return Integer.parseInt(csd);

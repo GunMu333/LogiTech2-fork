@@ -35,8 +35,10 @@ public class AbstractSpawner extends AbstractBlock implements DistinctiveItem {
             if (it.getItemMeta() instanceof BlockStateMeta bsm) {
                 if (bsm.getBlockState() instanceof CreatureSpawner cs2) {
                     cs.setSpawnedType(cs2.getSpawnedType());
-                    cs.setMinSpawnDelay(cs2.getMinSpawnDelay());
-                    cs.setMaxSpawnDelay(cs2.getMaxSpawnDelay());
+                    int minDelay = Math.max(1, cs2.getMinSpawnDelay());
+                    cs.setMaxSpawnDelay(Math.max(minDelay, cs2.getMaxSpawnDelay()));
+                    cs.setMinSpawnDelay(minDelay);
+                    cs.setDelay(cs2.getDelay());
                     cs.setMaxNearbyEntities(cs2.getMaxNearbyEntities());
                     cs.setRequiredPlayerRange(cs2.getRequiredPlayerRange());
                     cs.setSpawnRange(cs2.getSpawnRange());

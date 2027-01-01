@@ -65,7 +65,6 @@ import me.matl114.logitech.manager.RadiationRegionManager;
 import me.matl114.logitech.manager.Schedules;
 import me.matl114.logitech.utils.*;
 import me.matl114.logitech.utils.Algorithms.PairList;
-import me.matl114.logitech.utils.UtilClass.CommandClass.CommandShell;
 import me.matl114.logitech.utils.UtilClass.EquipClass.EquipmentFU;
 import me.matl114.logitech.utils.UtilClass.FunctionalClass.AsyncResultRunnable;
 import me.matl114.logitech.utils.UtilClass.ItemClass.ItemConsumer;
@@ -113,6 +112,7 @@ public class AddSlimefunItems {
         CRAFTTYPE_MANUAL_RECIPETYPE.put(MAGIC_WORKBENCH_MANUAL, MAGIC_WORKBENCH);
         CRAFTTYPE_MANUAL_RECIPETYPE.put(ANCIENT_ALTAR_MANUAL, ANCIENT_ALTAR);
         CRAFTTYPE_MANUAL_RECIPETYPE.put(ARMOR_FORGE_MANUAL, ARMOR_FORGE);
+        CRAFTTYPE_MANUAL_RECIPETYPE.put(BUG_CRAFTER, BugCrafter.TYPE);
         if (TYPE) {
             FINAL_STACKMACHINE.setRecipe(LAZY_STACKMACHINE);
             FINAL_STACKMACHINE.setRecipeType(ENHANCED_CRAFTING_TABLE);
@@ -1687,8 +1687,7 @@ public class AddSlimefunItems {
                     64_00,
                     () -> {
                         List<MachineRecipe> recipelist = new ArrayList<>();
-                        List<MachineRecipe> rp = RecipeSupporter.MACHINE_RECIPELIST.getOrDefault(
-                                SlimefunItem.getById("ELECTRIC_ORE_GRINDER_3"), new ArrayList<>());
+                        List<MachineRecipe> rp = RecipeSupporter.getSourceMachineRecipes("ELECTRIC_ORE_GRINDER_3");
                         for (MachineRecipe rps : rp) {
                             recipelist.add(MachineRecipeUtils.stackFromMachine(rps));
                         }
@@ -1741,8 +1740,7 @@ public class AddSlimefunItems {
             12_800,
             () -> {
                 List<MachineRecipe> recipelist = new ArrayList<>();
-                List<MachineRecipe> rp = RecipeSupporter.MACHINE_RECIPELIST.getOrDefault(
-                        SlimefunItem.getById("ELECTRIC_SMELTERY"), new ArrayList<>());
+                List<MachineRecipe> rp = RecipeSupporter.getSourceMachineRecipes("ELECTRIC_SMELTERY");
                 for (MachineRecipe rps : rp) {
                     recipelist.add(MachineRecipeUtils.stackFrom(0, rps.getInput(), rps.getOutput()));
                 }
@@ -1872,8 +1870,7 @@ public class AddSlimefunItems {
                     //            )
                     () -> {
                         List<MachineRecipe> recipes = new ArrayList<>();
-                        List<MachineRecipe> recipes2 = RecipeSupporter.MACHINE_RECIPELIST.getOrDefault(
-                                SlimefunItem.getById("ELECTRIC_INGOT_FACTORY"), new ArrayList<>());
+                        List<MachineRecipe> recipes2 = RecipeSupporter.getSourceMachineRecipes("ELECTRIC_INGOT_FACTORY");
                         for (MachineRecipe recipe : recipes2) {
                             ItemStack[] input = new ItemStack[recipe.getInput().length];
                             for (int i = 0; i < input.length; ++i) {
@@ -1883,7 +1880,7 @@ public class AddSlimefunItems {
                             ItemStack[] output = new ItemStack[recipe.getOutput().length];
                             for (int i = 0; i < output.length; ++i) {
                                 output[i] = recipe.getOutput()[i].clone();
-                                if (CraftUtils.parseSfId(output[i]) == "GOLD_4K") {
+                                if ("GOLD_4K".equals(CraftUtils.parseSfId(output[i]))) {
                                     output[i] = new ItemStack(Material.GOLD_INGOT);
                                 }
                                 output[i].setAmount(output[i].getAmount() * 64);
@@ -7982,12 +7979,7 @@ public class AddSlimefunItems {
     public static final SlimefunItem RESOLVE_FAILED =
             new MaterialItem(FUNCTIONAL, AddItem.RESOLVE_FAILED, NULL, NULL_RECIPE.clone(), null).register();
     public static final SlimefunItem SHELL =
-            new CustomProps(FUNCTIONAL, AddItem.SHELL, RecipeType.NULL, NULL_RECIPE.clone(), null) {
-                @Override
-                public void onClickAction(PlayerRightClickEvent event) {
-                    CommandShell.setup(event.getPlayer(), "0");
-                }
-            }.register();
+            new MaterialItem(FUNCTIONAL, AddItem.SHELL, RecipeType.NULL, NULL_RECIPE.clone()).register();
 
     // TODO 大型配方快捷机器 可切换型
     // TODO 远程充电机

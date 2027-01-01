@@ -51,9 +51,6 @@ public class StackMGenerator extends MMGenerator implements MultiCraftType, Impo
         return OUTPUT_SLOTS;
     }
 
-    protected static final List<SlimefunItem> BW_LIST = new ArrayList<>();
-    protected static int[] BW_LIST_ENERGYCOMSUME;
-    protected static int BWSIZE;
     protected final int MACHINE_SLOT = 13;
     protected final int MINFO_SLOT = 14;
     protected final int INFO_SLOT = 4;
@@ -138,39 +135,30 @@ public class StackMGenerator extends MMGenerator implements MultiCraftType, Impo
         this.PROCESSOR_SLOT = 12;
     }
 
-    public static boolean hasInit = false;
+    private record StackRegistrySnapshot(List<SlimefunItem> items, int[] energy) {}
 
-    public static List<SlimefunItem> getMachineList() {
-        synchronized (BW_LIST) {
-            int currentSize = RecipeSupporter.STACKMGENERATOR_LIST.size();
-            if (currentSize != BWSIZE) {
-                BW_LIST.clear();
-                BWSIZE = currentSize;
-                BW_LIST_ENERGYCOMSUME = new int[BWSIZE + 1];
-                int i = 0;
-                for (Map.Entry<SlimefunItem, Integer> e : RecipeSupporter.STACKMGENERATOR_LIST.entrySet()) {
-                    BW_LIST.add(e.getKey());
-                    BW_LIST_ENERGYCOMSUME[i] = e.getValue();
-                    ++i;
-                }
-            }
-            hasInit = true;
+    private static volatile StackRegistrySnapshot stackRegistry = new StackRegistrySnapshot(List.of(), new int[0]);
+
+    public static void refreshMachineList() {
+        var source = RecipeSupporter.STACKMGENERATOR_LIST;
+        List<SlimefunItem> items = List.copyOf(source.keySet());
+        int[] energy = new int[items.size()];
+        for (int i = 0; i < items.size(); i++) {
+            energy[i] = source.get(items.get(i));
         }
-        return BW_LIST;
+        stackRegistry = new StackRegistrySnapshot(items, energy);
     }
 
-    public static final int getListSize() {
-        if (BW_LIST.isEmpty() || BWSIZE == 0) {
-            BWSIZE = getMachineList().size();
-        }
-        return BWSIZE;
+    public static List<SlimefunItem> getMachineList() {
+        return stackRegistry.items();
+    }
+
+    public static int getListSize() {
+        return stackRegistry.items().size();
     }
 
     public static int getEnergy(int index) {
-        if (BW_LIST_ENERGYCOMSUME == null || BW_LIST_ENERGYCOMSUME.length == 0) {
-            getMachineList();
-        }
-        return BW_LIST_ENERGYCOMSUME[index];
+        return stackRegistry.energy()[index];
     }
 
     public void addInfo(ItemStack stack) {
@@ -272,18 +260,14 @@ public class StackMGenerator extends MMGenerator implements MultiCraftType, Impo
         } else {
             DataMenuClickHandler dh = createDataHolder();
             inv.addMenuClickHandler(DATA_SLOT, dh);
-            Schedules.launchSchedules(
-                    () -> {
-                        updateMenu(inv, b, Settings.INIT);
-                    },
-                    20,
-                    false,
-                    0);
             return dh;
         }
     }
 
     public final void updateMenu(BlockMenu inv, Block block, Settings mod) {
+        if (getMachineList().isEmpty()) {
+            return;
+        }
         SlimefunBlockData data = DataCache.safeGetBlockCacheWithLoad(inv.getLocation());
         if (data == null) {
             Debug.logger("SF DATA LOST AT %s! PLEASE REPORT THIS LOG TO THE AUTHOR"
@@ -415,16 +399,33 @@ public class StackMGenerator extends MMGenerator implements MultiCraftType, Impo
     }
 
     public final void tick(Block b, @Nullable BlockMenu inv, SlimefunBlockData data, int tickCount) {
-        // 首先 加载
+        if (inv == null || data == null || data.isPendingRemove()) {
+            return;
+        }
+        if (!data.isDataLoaded()) {
+            DataCache.requestLoad(data);
+            return;
+        }
+        if (getMachineList().isEmpty()) {
+            return;
+        }
         boolean hasViewer = inv.hasViewer();
         if (hasViewer) {
             updateMenu(inv, b, Settings.RUN);
         } else {
-            //            CompletableFuture.runAsync(()->{
-            //                if(!inv.hasViewer()){
-            //                    MenuUtils.syncSlot(inv,MACHINE_SLOT);
-            //                }
-            //            });
+            ItemPusher machine = MACHINE_PROVIDER.getPusher(Settings.INPUT, inv, MACHINE_SLOT);
+            SlimefunItem item = machine == null ? null : SlimefunItem.getByItem(machine.getItem());
+            StackRegistrySnapshot registry = stackRegistry;
+            List<SlimefunItem> machines = registry.items();
+            int selected = MultiCraftType.getRecipeTypeIndex(data);
+            int expected = item == null ? -1 : machines.indexOf(item);
+            int count = expected < 0 ? 0 : machine.getAmount();
+            int charge = expected < 0 ? 0 : registry.energy()[expected];
+            DataMenuClickHandler state = getDataHolder(b, inv);
+            if (selected != expected || state.getInt(0) != count
+                    || state.getInt(1) != (charge == -1 ? energyConsumption : charge)) {
+                updateMenu(inv, b, Settings.RUN);
+            }
         }
         int index = MultiCraftType.getRecipeTypeIndex(data);
         if (index >= 0 && index < getListSize()) { // 有效机器
@@ -459,30 +460,34 @@ public class StackMGenerator extends MMGenerator implements MultiCraftType, Impo
                     }
                     List<MachineRecipe> lst = RecipeSupporter.MACHINE_RECIPELIST.get(
                             getMachineList().get(index));
-                    int len = lst.size();
+                    int len = lst == null ? 0 : lst.size();
                     if (len == 0) {
                         updateMenu(inv, b, Settings.RUN);
                         return;
                     }
-                    // 选配方：多条 recipe 时随机选一条（兼容老版多 recipe 机器）
-                    // 单条 recipe（如 GEO 合成 1 条）直接用
-                    int index2;
+                    int index2 = 0;
                     if (len > 1) {
-                        index2 = java.util.concurrent.ThreadLocalRandom.current().nextInt(len);
-                    } else {
-                        index2 = 0;
+                        boolean noInput = lst.stream().allMatch(recipe -> recipe.getInput().length == 0);
+                        if (noInput) {
+                            index2 = Math.floorMod(DataCache.getLastRecipe(data) + 1, len);
+                        } else {
+                            index2 = java.util.concurrent.ThreadLocalRandom.current().nextInt(len);
+                        }
+                        if (tick == 0) {
+                            DataCache.setLastRecipe(data, index2);
+                        }
                     }
                     MachineRecipe nextP = lst.get(index2);
-                    if (len > 1) {
-                        DataCache.setLastRecipe(data, index2);
-                    }
                     if (tick == 0) {
                         int maxMultiple = db.getInt(3);
                         ItemStack[] toPush = nextP.getOutput();
                         // 如果标记为随机输出（如 recipetype: GEO），从多候选里随机选一个
                         if (nextP instanceof me.matl114.logitech.utils.UtilClass.RecipeClass.StackMachineRecipe smr
                                 && smr.isRandomOutput() && toPush.length > 1) {
-                            toPush = new ItemStack[]{ toPush[java.util.concurrent.ThreadLocalRandom.current().nextInt(toPush.length)].clone() };
+                            int previous = DataCache.getCustomData(data, "stack_output_index", -1);
+                            int outputIndex = Math.floorMod(previous + 1, toPush.length);
+                            toPush = new ItemStack[] {toPush[outputIndex].clone()};
+                            DataCache.setCustomData(data, "stack_output_index", outputIndex);
                         }
                         if (maxMultiple == 1) {
                             CraftUtils.pushItems(toPush, inv, getOutputSlots(), CRAFT_PROVIDER);
@@ -493,7 +498,7 @@ public class StackMGenerator extends MMGenerator implements MultiCraftType, Impo
                         }
                     }
                     int maxCraftlimit = getCraftLimit(b, inv);
-                    int tickNext = nextP.getTicks();
+                    int tickNext = Math.max(0, nextP.getTicks());
                     if (maxCraftlimit != 0) {
                         if (tickNext != 0) { // 超频机制
                             // 尝试让time归1

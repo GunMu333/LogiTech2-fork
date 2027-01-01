@@ -13,6 +13,7 @@ import me.matl114.logitech.core.AddItem;
 import me.matl114.logitech.core.Machines.Abstracts.AbstractMachine;
 import me.matl114.logitech.utils.AddUtils;
 import me.matl114.logitech.utils.Debug;
+import me.matl114.logitech.utils.DataCache;
 import me.matl114.logitech.utils.Utils;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
@@ -42,6 +43,7 @@ public class AntiLogicMolecularReconstructor extends AbstractMachine {
     protected static final int LOOP_SLOT = 7;
     protected static final int INFO_SLOT = 4;
     protected static final int CLEAR_SLOT = 6;
+    private static final String CLEAR_MODE = "antilogic_clear_mode";
     protected static final int EMPTY_SLOT = 8;
     
     protected static final ItemStack LOOP_OFF =
@@ -50,9 +52,9 @@ public class AntiLogicMolecularReconstructor extends AbstractMachine {
             new CustomItemStack(Material.GREEN_STAINED_GLASS_PANE, "&6循环模式", "&7状态: &a开启", "&7正在将输出转移回输入");
     
     protected static final ItemStack CLEAR_OFF =
-            new CustomItemStack(Material.BLUE_STAINED_GLASS_PANE, "&6清空模式", "&7状态: &c关闭", "&7点击清空输出槽");
+            new CustomItemStack(Material.BLUE_STAINED_GLASS_PANE, "&6清空模式", "&7状态: &c关闭", "&7点击开启持续清空");
     protected static final ItemStack CLEAR_ON =
-            new CustomItemStack(Material.CYAN_STAINED_GLASS_PANE, "&6清空模式", "&7状态: &a开启", "&7输出槽已清空");
+            new CustomItemStack(Material.CYAN_STAINED_GLASS_PANE, "&6清空模式", "&7状态: &a开启", "&7持续清空输出槽");
     
     protected static final ItemStack EMPTY_SLOT_ITEM =
             new CustomItemStack(Material.GRAY_STAINED_GLASS_PANE, " ");
@@ -132,13 +134,21 @@ public class AntiLogicMolecularReconstructor extends AbstractMachine {
     public void newMenuInstance(BlockMenu menu, Block block) {
         super.newMenuInstance(menu, block);
         
+        DataCache.runAfterSafeLoad(menu.getLocation(), data -> {
+            menu.replaceExistingItem(CLEAR_SLOT, isClearMode(data) ? CLEAR_ON : CLEAR_OFF);
+        }, true);
         menu.addMenuClickHandler(CLEAR_SLOT, (player, i, itemStack, clickAction) -> {
-            boolean isClearOn = itemStack != null && itemStack.getType() == Material.CYAN_STAINED_GLASS_PANE;
-            if (isClearOn) {
-                menu.replaceExistingItem(CLEAR_SLOT, CLEAR_OFF);
-            } else {
-                menu.replaceExistingItem(CLEAR_SLOT, CLEAR_ON);
-                clearOutput(menu);
+            SlimefunBlockData data = DataCache.safeLoadBlock(menu.getLocation());
+            if (data != null && !data.isPendingRemove()) {
+                String value = Boolean.toString(!isClearMode(data));
+                data.setData(CLEAR_MODE, value);
+                if (value.equals(data.getData(CLEAR_MODE))) {
+                    boolean enabled = Boolean.parseBoolean(value);
+                    menu.replaceExistingItem(CLEAR_SLOT, enabled ? CLEAR_ON : CLEAR_OFF);
+                    if (enabled) {
+                        clearOutput(menu);
+                    }
+                }
             }
             return false;
         });
@@ -224,17 +234,42 @@ public class AntiLogicMolecularReconstructor extends AbstractMachine {
         return false;
     }
     
+    private static boolean isClearMode(SlimefunBlockData data) {
+        return Boolean.parseBoolean(data.getData(CLEAR_MODE));
+    }
+
     private void clearOutput(BlockMenu menu) {
         for (int slot : OUTPUT_SLOT) {
-            menu.replaceExistingItem(slot, null);
+            if (menu.getItemInSlot(slot) != null) {
+                menu.replaceExistingItem(slot, null);
+            }
         }
     }
 
     @Override
     public void process(Block b, BlockMenu menu, SlimefunBlockData data) {
+        if (menu == null || data == null || data.isPendingRemove()) {
+            return;
+        }
+        if (!data.isDataLoaded()) {
+            DataCache.requestLoad(data);
+            return;
+        }
+        boolean clearMode = isClearMode(data);
+        if (clearMode) {
+            clearOutput(menu);
+        } else {
+            for (int slot : OUTPUT_SLOT) {
+                ItemStack item = menu.getItemInSlot(slot);
+                if (item != null && item.getAmount() <= 0) {
+                    menu.replaceExistingItem(slot, null);
+                }
+            }
+        }
+
         // 获取循环模式状态
         ItemStack loopItem = menu.getItemInSlot(LOOP_SLOT);
-        boolean isLoopMode = loopItem != null && loopItem.getType() == Material.GREEN_STAINED_GLASS_PANE;
+        boolean isLoopMode = !clearMode && loopItem != null && loopItem.getType() == Material.GREEN_STAINED_GLASS_PANE;
 
         // 检查是否有输入物品
         boolean hasInput = false;
@@ -291,6 +326,14 @@ public class AntiLogicMolecularReconstructor extends AbstractMachine {
 
                 // 生成输出
                 ItemStack output = processOutput(menu, inputItem, hasVirtualWorld);
+                if (clearMode) {
+                    clearOutput(menu);
+                    if (output != null) {
+                        menu.replaceExistingItem(inputSlot, null);
+                        return;
+                    }
+                    continue;
+                }
                 
                 // 再次检查输出空间
                 hasOutputSpace = hasEmptyOutputSlot(menu);
